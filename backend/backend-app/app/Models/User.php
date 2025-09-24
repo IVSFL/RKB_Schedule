@@ -18,9 +18,12 @@ class User extends Authenticatable
      * @var array<int, string>
      */
     protected $fillable = [
-        'name',
+        'role',
+        'full_name',
+        'phone',
         'email',
-        'password',
+        'telegram_id',
+        'password'
     ];
 
     /**
@@ -29,16 +32,18 @@ class User extends Authenticatable
      * @var array<int, string>
      */
     protected $hidden = [
-        'password',
-        'remember_token',
+        'password'
     ];
 
-    /**
-     * The attributes that should be cast.
-     *
-     * @var array<string, string>
-     */
-    protected $casts = [
-        'email_verified_at' => 'datetime',
-    ];
+    public function patient() {
+      return $this->hasOne(Patient::class);
+    }
+    
+    public function doctor() {
+      return $this->hasOne(Doctor::class);
+    }
+
+    public function notification() {
+      return $this->hasMany(Notification::class);
+    }
 }
