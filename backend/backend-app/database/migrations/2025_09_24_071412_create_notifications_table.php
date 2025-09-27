@@ -15,8 +15,8 @@ class CreateNotificationsTable extends Migration
     {
         Schema::create('notifications', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
-            $table->foreignId('visit_id')->constrained('visits')->nullOnDelete();
+            $table->foreignId('user_id')->constrained('users');
+            $table->foreignId('visit_id')->constrained('visits');
             $table->enum('type', ['phone', 'sms', 'telegram', 'email'])->default('phone');
             /**
              * Тип уведомления
@@ -33,7 +33,7 @@ class CreateNotificationsTable extends Migration
              * - delivered - уведомление доставлено
              * - failed - стороняя ошибка (неверный номер телефона, неверная почта, неверный telegram_id)
              */
-            $table->timestamp('scheduled_at'); // Дата и время на которое запланированно уведомления
+            $table->timestamp('scheduled_at')->nullable();; // Дата и время на которое запланированно уведомления
             $table->timestamp('sent_at')->nullable(); // Дата и время отправки уведомления
             $table->text('content'); // текст уведомления
             $table->timestamps();

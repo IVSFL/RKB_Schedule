@@ -26,7 +26,7 @@ class CreateAppointmentsTable extends Migration
              */
             $table->timestamp('requested_at')->useCurrent(); // Дата и время подачи заявки
             $table->timestamp('confirmed_at')->nullable(); // Дата и время, когда заявка была подтверждена (по умолчанию null)
-            $table->timestamp('appointment_date'); // Дата и время приема
+            $table->timestamp('appointment_date')->nullable();; // Дата и время приема
             $table->timestamps();
         });
     }
