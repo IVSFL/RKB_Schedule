@@ -16,7 +16,10 @@ class CreateUsersTable extends Migration
         Schema::create('users', function (Blueprint $table) {
           $table->id();
           $table->enum('role', ['patient', 'doctor', 'admin'])->default('patient');
-          $table->string('full_name');
+          $table->string('first_name');
+          $table->string('last_name');
+          $table->string('middle_name');
+          $table->date('birth_date');
           $table->string('phone')->unique();
           $table->string('email')->nullable()->unique();
           $table->string('telegram_id')->nullable()->unique();
