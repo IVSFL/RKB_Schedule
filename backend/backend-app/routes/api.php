@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DepartmentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -19,8 +20,14 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
+// Эндпоинты для регистрация\логина
 Route::post('register', [AuthController::class, 'register']);
 Route::post('login', [AuthController::class, 'login']);
 Route::post('loginTG', [AuthController::class, 'loginTG']);
 
-
+// Эндпоинты для отделений
+Route::get('departments', [DepartmentController::class, 'showAllDepartment']);
+Route::get('departments/{id}', [DepartmentController::class, 'showOneDepartment']);
+Route::post('departments', [DepartmentController::class, 'createDepartment']);
+Route::put('departments/{id}', [DepartmentController::class, 'updateDepartment']);
+Route::delete('departments/{id}', [DepartmentController::class, 'deleteDepartment']);
