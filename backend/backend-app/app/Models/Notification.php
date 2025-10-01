@@ -24,6 +24,6 @@ class Notification extends Model
     }
 
     public function visit() {
-      return $this->belongsTo(Visit::class);
+      return $this->belongsTo(Appointment::class);
     }
 }

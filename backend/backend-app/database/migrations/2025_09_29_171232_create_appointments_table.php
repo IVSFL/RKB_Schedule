@@ -17,16 +17,23 @@ class CreateAppointmentsTable extends Migration
             $table->id();
             $table->foreignId('patient_id')->constrained('patients')->cascadeOnDelete();
             $table->foreignId('doctor_id')->constrained('doctors')->cascadeOnDelete();
-            $table->enum('status', ['pending', 'confirmed', 'rejected']);
-            /**
-             * Текущий статус заявки
-             * - pending = заявка отправлена пациентом, но не подтверждена
-             * - confirmed = заявка подтверждена
-             * - rejected = заявка отклонена
-             */
+            $table->foreignId('department_id')->constrained('departments')->cascadeOnDelete();
+            $table->foreignId('room_id')->constrained('rooms')->cascadeOnDelete();
+
+            // Статус заявки / визита
+            $table->enum('status', [
+              'pending', // Заявка ждет поддтверждения
+              'confirmed', // Заявка подтверждена
+              'rejected', // Заявка отклонена
+              'complited', // Прием состоялся
+              'missed', // Пациент не пришел 
+            ])->default('pending');
+
+            //Даты 
             $table->timestamp('requested_at')->useCurrent(); // Дата и время подачи заявки
             $table->timestamp('confirmed_at')->nullable(); // Дата и время, когда заявка была подтверждена (по умолчанию null)
             $table->timestamp('appointment_date')->nullable();; // Дата и время приема
+            $table->timestamp('completed_at')->nullable(); // Когда состоялся прием
             $table->timestamps();
         });
     }

@@ -13,10 +13,13 @@ class Appointment extends Model
     protected $fillable = [
       'patient_id',
       'doctor_id',
+      'department_id',
+      'room_id',
       'status',
       'requested_at',
       'confirmed_at',
-      'appointment_date'
+      'appointment_date',
+      'completed_at'
     ];
 
     public function patient() {
@@ -25,9 +28,5 @@ class Appointment extends Model
 
     public function doctor() {
       return $this->belongsTo(Doctor::class);
-    }
-
-    public function visits() {
-      return $this->hasMany(Visit::class);
     }
 }

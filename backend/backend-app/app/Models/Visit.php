@@ -17,11 +17,14 @@ class Visit extends Model
       'confirm_method'
     ];
 
-    public function appointment() {
-      return $this->belongsTo(Appointment::class);
-    }
-
-    public function notification() {
-      return $this->hasMany(Notification::class);
-    }
+    /**
+     * public function appointment() {
+     *  return $this->belongsTo(Appointment::class);
+     * }
+     *
+     *  public function notification() {
+     * return $this->hasMany(Notification::class);
+     * }
+     */
+    
 }
