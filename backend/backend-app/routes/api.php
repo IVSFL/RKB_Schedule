@@ -4,6 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\RoomController;
 
 /*
 |--------------------------------------------------------------------------
@@ -31,3 +32,10 @@ Route::get('departments/{id}', [DepartmentController::class, 'showOneDepartment'
 Route::post('departments', [DepartmentController::class, 'createDepartment']);
 Route::put('departments/{id}', [DepartmentController::class, 'updateDepartment']);
 Route::delete('departments/{id}', [DepartmentController::class, 'deleteDepartment']);
+
+// Эндпоинты для кабинетов
+Route::get('rooms', [RoomController::class, 'showAllRoom']);
+Route::get('rooms/{id}', [RoomController::class, 'showOneRoom']);
+Route::post('rooms', [RoomController::class, 'createRoom']);
+Route::put('rooms/{id}', [RoomController::class, 'updateRoom']);
+Route::delete('rooms/{id}', [RoomController::class, 'deleteRoom']);
