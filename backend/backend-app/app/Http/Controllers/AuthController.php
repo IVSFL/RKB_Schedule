@@ -65,7 +65,9 @@ class AuthController extends Controller
       ]);
     }
 
-    return response()->json(['user' => $user], 201);
+    $token =$user->createToken('auth_token')->plainTextToken;
+
+    return response()->json(['user' => $user, 'token' => $token], 201);
   }
 
   // логин, пока что на email и пароле
@@ -90,6 +92,18 @@ class AuthController extends Controller
       $user->load('doctor');
     }
 
-      return response()->json(['user' => $user], 200);
+    $token = $user->createToken('auth_token')->plainTextToken;
+
+    return response()->json(['user' => $user, 'token' => $token], 200);
+  }
+
+  public function checkToken(Request $request) {
+    return response()->json($request->user());
+  }
+
+  public function logout(Request $request) {
+    $request->user()->currentAccessToken()->delete();
+
+    return response()->json(['messege' => 'Logged out']);
   }
 }

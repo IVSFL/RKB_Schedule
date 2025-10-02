@@ -27,6 +27,12 @@ Route::post('register', [AuthController::class, 'register']);
 Route::post('login', [AuthController::class, 'login']);
 Route::post('loginTG', [AuthController::class, 'loginTG']);
 
+// Токен
+Route::middleware('auth:sanctum')->group(function() {
+  Route::get('checkToken', [AuthController::class, 'checkToken']);
+  Route::post('/logout', [AuthController::class, 'logout']);
+});
+
 // Эндпоинты для отделений
 Route::get('departments', [DepartmentController::class, 'showAllDepartment']);
 Route::get('departments/{id}', [DepartmentController::class, 'showOneDepartment']);
@@ -47,3 +53,4 @@ Route::get('appointments/{id}', [AppointmentController::class, 'showOneAppointme
 Route::post('appointments', [AppointmentController::class, 'createAppointment']);
 Route::put('appointments/{id}', [AppointmentController::class, 'updateAppointment']);
 Route::delete('appointments/{id}', [AppointmentController::class, 'deleteAppointment']);
+
