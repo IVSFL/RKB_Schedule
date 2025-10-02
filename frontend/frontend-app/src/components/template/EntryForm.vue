@@ -88,6 +88,19 @@
               />
             </div>
 
+            <!--Временно-->
+            <div class="form-check">
+              <input
+                type="checkbox"
+                class="form-check-input"
+                id="exampleCheck1"
+                v-model="isDoctor"
+              />
+              <label class="form-check-label" for="exampleCheck1"
+                >Я доктор</label
+              >
+            </div>
+
             <!-- Тестовая регистрация без времени приема
             <div class="row">
               <div class="row">
@@ -132,28 +145,51 @@ export default {
   name: "EntryForm",
   data() {
     return {
-      form:{
-      last_name: '',
-      first_name: '',
-      middle_name: '',
-      phone: '',
-      email: '',
-      password: '',
-      birth_date: ''
-      }
+      isDoctor: false,
+      form: {
+        last_name: "",
+        first_name: "",
+        middle_name: "",
+        phone: "",
+        email: "",
+        password: "",
+        birth_date: "",
+
+        last_name_doctor: "",
+        first_name_doctor: "",
+        middle_name_doctor: "",
+        phone_doctor: "",
+        birth_date_doctor: "",
+      },
     };
   },
   methods: {
     handleSubmit() {
-      this.$emit("submit", {
-        last_name: this.last_name,
-        first_name: this.first_name,
-        middle_name: this.middle_name,
-        phone: this.phone,
-        email: this.email,
-        password: this.password,
-        birth_date: this.birth_date
-      });
+      if (this.isDoctor) {
+
+        this.$emit("submit", {
+          last_name_doctor: this.last_name,
+          first_name_doctor: this.first_name,
+          middle_name_doctor: this.middle_name,
+          phone_doctor: this.phone,
+          email: this.email,
+          password: this.password,
+          birth_date_doctor: this.birth_date,
+          role: 'doctor',
+        });
+      } else {
+
+        this.$emit("submit", {
+          last_name: this.last_name,
+          first_name: this.first_name,
+          middle_name: this.middle_name,
+          phone: this.phone,
+          email: this.email,
+          password: this.password,
+          birth_date: this.birth_date,
+          role: 'patient',
+        });
+      }
     },
   },
 };

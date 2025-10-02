@@ -40,7 +40,7 @@ class AuthController extends Controller
     $user = User::create([
       'role' => $data['role'],
       'email' => $data['email'],
-      'telegram_id' => $data['telegram_id'],
+      'telegram_id' => null,
       'password' => Hash::make($data['password']),
     ]);
 
