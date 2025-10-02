@@ -17,4 +17,8 @@ class Room extends Model
     public function department() {
       return $this->belongsTo(Department::class);
     }
+
+    public function appointment(){
+      return $this->hasMany(Appointment::class);
+    }
 }

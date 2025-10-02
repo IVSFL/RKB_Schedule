@@ -15,7 +15,7 @@ class CreateNotificationsTable extends Migration
     {
         Schema::create('notifications', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained('users');
+            $table->foreignId('patient_id')->constrained('patients');
             $table->foreignId('appointment_id')->constrained('appointments');
             $table->enum('type', ['phone', 'sms', 'telegram', 'email'])->default('phone');
             /**

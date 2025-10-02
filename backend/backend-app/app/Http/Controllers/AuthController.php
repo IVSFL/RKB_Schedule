@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Patient;
+use App\Models\Doctor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
@@ -13,32 +15,62 @@ class AuthController extends Controller
   public function register(Request $request)
   {
     $data = $request->validate([
-      'first_name' => 'required|max:255',
-      'last_name' => 'required|max:255',
-      'middle_name' => 'required|max:255',
-      'birth_date' => 'required',
-      'phone' => 'required|min:11|max:11|unique:users',
+      //Поля для таблицы Users
+      'role' => 'required|in:patient,doctor',
       'email' => 'required|email|unique:users',
-      'telegram_id' => 'nullable',
+      'telegram_id' => 'nullable|unique:users',
       'password' => 'required|string|min:6',
+
+      // Поля для таблицы Patients
+      'first_name' => 'required_if:role,patient|max:255',
+      'last_name' => 'required_if:role,patient|max:255',
+      'middle_name' => 'required_if:role,patient|max:255',
+      'birth_date' => 'required_if:role,patient|date',
+      'phone' => 'required_if:role,patient|unique:patients,phone|min:11|max:11',
+
+      //Поля для таблицы Doctor
+      'first_name_doctor' => 'required_if:role,doctor|max:255',
+      'last_name_doctor' => 'required_if:role,doctor|max:255',
+      'middle_name_doctor' => 'required_if:role,doctor|max:255',
+      'birth_date_doctor' => 'required_if:role,doctor|date',
+      'phone_doctor' => 'required_if:role,doctor|unique:doctors,phone|min:11|max:11',
+
     ]);
 
     $user = User::create([
-      'first_name' => $data['first_name'],
-      'last_name' => $data['last_name'],
-      'middle_name' => $data['middle_name'],
-      'birth_date' => $data['birth_date'],
-      'phone' => $data['phone'],
+      'role' => $data['role'],
       'email' => $data['email'],
-      'telegram_id' => null,
+      'telegram_id' => $data['telegram_id'],
       'password' => Hash::make($data['password']),
     ]);
+
+
+    if ($data['role'] == 'patient') {
+      $patient = Patient::create([
+        'user_id' => $user->id,
+        'first_name' => $data['first_name'],
+        'last_name' => $data['last_name'],
+        'middle_name' => $data['middle_name'],
+        'birth_date' => $data['birth_date'],
+        'phone' => $data['phone']
+      ]);
+    } elseif ($data['role'] == 'doctor') {
+      $doctor = Doctor::create([
+        'user_id' => $user->id,
+        'first_name' => $data['first_name_doctor'],
+        'last_name' => $data['last_name_doctor'],
+        'middle_name' => $data['middle_name_doctor'],
+        'birth_date' => $data['birth_date_doctor'],
+        'phone' => $data['phone_doctor']
+      ]);
+    }
 
     return response()->json(['user' => $user], 201);
   }
 
   // логин, пока что на email и пароле
-  public function login(Request $request) {
+  public function login(Request $request)
+  {
     $data = $request->validate([
       'email' => 'required|email',
       'password' => 'required|string',
@@ -46,13 +78,18 @@ class AuthController extends Controller
 
     $user = User::where('email', $data['email'])->first();
 
-    if(!$user || !Hash::check($data['password'], $user->password)) {
+    if (!$user || !Hash::check($data['password'], $user->password)) {
       throw ValidationException::withMessages([
         'email' => ['Неверный email или пароль'],
       ]);
     }
 
-    return response()->json(['user' => $user], 200);
+    if ($user->role == 'patient'){
+      $user->load('patient');
+    } elseif($user->role == 'doctor'){
+      $user->load('doctor');
+    }
 
+      return response()->json(['user' => $user], 200);
   }
 }

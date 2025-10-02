@@ -29,4 +29,16 @@ class Appointment extends Model
     public function doctor() {
       return $this->belongsTo(Doctor::class);
     }
+
+    public function department() {
+      return $this->belongsTo(Department::class);
+    }
+
+    public function room() {
+      return $this->belongsTo(Room::class);
+    }
+
+    public function notification() {
+      return $this->belongsTo(Notification::class);
+    }
 }

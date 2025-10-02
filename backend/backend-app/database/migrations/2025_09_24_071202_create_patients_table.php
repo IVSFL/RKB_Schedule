@@ -6,27 +6,32 @@ use Illuminate\Support\Facades\Schema;
 
 class CreatePatientsTable extends Migration
 {
-    /**
-     * Run the migrations.
-     *
-     * @return void
-     */
-    public function up()
-    {
-        Schema::create('patients', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
-            $table->timestamps();
-        });
-    }
+  /**
+   * Run the migrations.
+   *
+   * @return void
+   */
+  public function up()
+  {
+    Schema::create('patients', function (Blueprint $table) {
+      $table->id();
+      $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+      $table->string('first_name');
+      $table->string('last_name');
+      $table->string('middle_name');
+      $table->date('birth_date');
+      $table->string('phone')->unique();
+      $table->timestamps();
+    });
+  }
 
-    /**
-     * Reverse the migrations.
-     *
-     * @return void
-     */
-    public function down()
-    {
-        Schema::dropIfExists('patients');
-    }
+  /**
+   * Reverse the migrations.
+   *
+   * @return void
+   */
+  public function down()
+  {
+    Schema::dropIfExists('patients');
+  }
 }

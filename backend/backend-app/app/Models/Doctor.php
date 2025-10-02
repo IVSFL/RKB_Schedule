@@ -10,7 +10,12 @@ class Doctor extends Model
     use HasFactory;
 
     protected $fillable = [
-      'user_id'
+      'user_id',
+      'first_name',
+      'last_name',
+      'middle_name',
+      'birth_date',
+      'phone'
     ];
 
     public function user() {

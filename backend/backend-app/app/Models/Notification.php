@@ -10,8 +10,8 @@ class Notification extends Model
     use HasFactory;
 
     protected $fillable = [
-      'user_id',
-      'visit_id',
+      'patient_id',
+      'appointment_id',
       'type',
       'status',
       'scheduled_at',
@@ -19,11 +19,11 @@ class Notification extends Model
       'content'
     ];
 
-    public function user() {
-      return $this->belongsTo(User::class);
+    public function patient() {
+      return $this->belongsTo(Patient::class);
     }
 
-    public function visit() {
+    public function appointment() {
       return $this->belongsTo(Appointment::class);
     }
 }

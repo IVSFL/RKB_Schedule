@@ -10,7 +10,12 @@ class Patient extends Model
     use HasFactory;
 
     protected $fillable = [
-      'user_id'
+      'user_id',
+      'first_name',
+      'last_name',
+      'middle_name',
+      'birth_date',
+      'phone'
     ];
 
     public function user() {
@@ -19,5 +24,9 @@ class Patient extends Model
 
     public function appointment() {
       return $this->hasMany(Appointment::class);
+    }
+
+    public function notification() {
+      return $this->hasMany(Notification::class);
     }
 }
