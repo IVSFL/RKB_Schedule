@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\RoomController;
+use App\Http\Controllers\AppointmentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -39,3 +40,10 @@ Route::get('rooms/{id}', [RoomController::class, 'showOneRoom']);
 Route::post('rooms', [RoomController::class, 'createRoom']);
 Route::put('rooms/{id}', [RoomController::class, 'updateRoom']);
 Route::delete('rooms/{id}', [RoomController::class, 'deleteRoom']);
+
+// Эндпоинты для заявок
+Route::get('appointments', [AppointmentController::class, 'showAllAppointment']);
+Route::get('appointments/{id}', [AppointmentController::class, 'showOneAppointment']);
+Route::post('appointments', [AppointmentController::class, 'createAppointment']);
+Route::put('appointments/{id}', [AppointmentController::class, 'updateAppointment']);
+Route::delete('appointments/{id}', [AppointmentController::class, 'deleteAppointment']);
