@@ -15,7 +15,7 @@ class CreateUsersTable extends Migration
   {
     Schema::create('users', function (Blueprint $table) {
       $table->id();
-      $table->enum('role', ['patient', 'doctor', 'admin'])->default('patient');
+      $table->foreignId('role_id')->constrained('user_roles')->cascadeOnDelete();
       $table->string('email')->nullable()->unique();
       $table->string('password')->nullable();
       $table->string('telegram_id')->nullable()->unique();

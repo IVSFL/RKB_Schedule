@@ -34,11 +34,15 @@ class Appointment extends Model
       return $this->belongsTo(Department::class);
     }
 
-    public function room() {
-      return $this->belongsTo(Room::class);
+    public function office() {
+      return $this->belongsTo(Office::class);
     }
 
     public function notification() {
       return $this->belongsTo(Notification::class);
+    }
+
+    public function appointmentType(){
+      return $this->belongsTo(AppointmentType::class);
     }
 }

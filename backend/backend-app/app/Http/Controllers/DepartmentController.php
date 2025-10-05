@@ -14,11 +14,7 @@ class DepartmentController extends Controller
     }
 
     public function showOneDepartment($id) {
-      $department = Department::find($id);
-
-      if(!$department) {
-        return response()->json(['message' => 'department not found'], 404);
-      }
+      $department = Department::findOrFail($id);
 
       return response()->json(['department' => $department], 200);
     }
@@ -36,11 +32,7 @@ class DepartmentController extends Controller
     }
 
     public function updateDepartment(Request $request, $id) {
-      $department = Department::find($id);
-
-      if(!$department) {
-        return response()->json(['message' => 'department not found'], 404);
-      }
+      $department = Department::findOrFail($id);
 
       $request->validate([
         'name' => 'required|string|unique:departments|max:255',
@@ -52,11 +44,7 @@ class DepartmentController extends Controller
     }
 
     public function deleteDepartment($id) {
-      $department = Department::find($id);
-
-      if(!$department) {
-        return response()->json(['message' => 'department not found'], 404);
-      }
+      $department = Department::findOrFail($id);
 
       $department->delete();
 

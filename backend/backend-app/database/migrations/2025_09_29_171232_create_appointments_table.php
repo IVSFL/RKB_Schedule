@@ -18,7 +18,8 @@ class CreateAppointmentsTable extends Migration
             $table->foreignId('patient_id')->constrained('patients')->cascadeOnDelete();
             $table->foreignId('doctor_id')->constrained('doctors')->cascadeOnDelete();
             $table->foreignId('department_id')->constrained('departments')->cascadeOnDelete();
-            $table->foreignId('room_id')->constrained('rooms')->cascadeOnDelete();
+            $table->foreignId('office_id')->constrained('offices')->cascadeOnDelete();
+            $table->foreignId('type_id')->constrained('appointment_types')->cascadeOnDelete();
 
             // Статус заявки / визита
             $table->enum('status', [

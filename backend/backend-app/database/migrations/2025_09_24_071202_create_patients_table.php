@@ -21,10 +21,11 @@ class CreatePatientsTable extends Migration
       $table->string('middle_name');
       $table->date('birth_date');
       $table->string('phone')->unique();
+      $table->date('confirmed_at');
+      $table->string('confirmed_by');
       $table->timestamps();
     });
   }
-
   /**
    * Reverse the migrations.
    *

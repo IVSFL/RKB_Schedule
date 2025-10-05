@@ -18,7 +18,7 @@ class User extends Authenticatable
    * @var array<int, string>
    */
   protected $fillable = [
-    'role',
+    'role_id',
     'email',
     'password',
     'telegram_id'
@@ -46,5 +46,9 @@ class User extends Authenticatable
   public function notifications()
   {
     return $this->hasManyThrough(Notification::class, Patient::class);
+  }
+
+  public function userRole() {
+    return $this->belongsTo(UserRole::class);
   }
 }

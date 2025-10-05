@@ -14,7 +14,7 @@ class Department extends Model
     ];
 
     public function room() {
-      return $this->hasMany(Room::class);
+      return $this->hasMany(Office::class);
     }
 
     public function appointment(){
