@@ -4,7 +4,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DepartmentController;
-use App\Http\Controllers\RoomController;
+use App\Http\Controllers\OfficeController;
 use App\Http\Controllers\AppointmentController;
 
 /*
@@ -41,11 +41,11 @@ Route::put('departments/{id}', [DepartmentController::class, 'updateDepartment']
 Route::delete('departments/{id}', [DepartmentController::class, 'deleteDepartment']);
 
 // Эндпоинты для кабинетов
-Route::get('rooms', [RoomController::class, 'showAllRoom']);
-Route::get('rooms/{id}', [RoomController::class, 'showOneRoom']);
-Route::post('rooms', [RoomController::class, 'createRoom']);
-Route::put('rooms/{id}', [RoomController::class, 'updateRoom']);
-Route::delete('rooms/{id}', [RoomController::class, 'deleteRoom']);
+Route::get('office', [OfficeController::class, 'showAllRoom']);
+Route::get('office/{id}', [OfficeController::class, 'showOneRoom']);
+Route::post('office', [OfficeController::class, 'createRoom']);
+Route::put('office/{id}', [OfficeController::class, 'updateRoom']);
+Route::delete('office/{id}', [OfficeController::class, 'deleteRoom']);
 
 // Эндпоинты для заявок
 Route::get('appointments', [AppointmentController::class, 'showAllAppointment']);
