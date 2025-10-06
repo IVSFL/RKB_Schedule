@@ -16,7 +16,7 @@ class AuthController extends Controller
   {
     $data = $request->validate([
       //Поля для таблицы Users
-      'role' => 'required|in:patient,doctor',
+      'role_id' => 'required|exists:user_roles,id',
       'email' => 'required|email|unique:users',
       'telegram_id' => 'nullable|unique:users',
       'password' => 'required|string|min:6',
@@ -38,14 +38,14 @@ class AuthController extends Controller
     ]);
 
     $user = User::create([
-      'role' => $data['role'],
+      'role_id' => $data['role_id'],
       'email' => $data['email'],
       'telegram_id' => null,
       'password' => Hash::make($data['password']),
     ]);
 
 
-    if ($data['role'] == 'patient') {
+    if ($data['role_id'] == 1) {
       $patient = Patient::create([
         'user_id' => $user->id,
         'first_name' => $data['first_name'],
@@ -54,7 +54,8 @@ class AuthController extends Controller
         'birth_date' => $data['birth_date'],
         'phone' => $data['phone']
       ]);
-    } elseif ($data['role'] == 'doctor') {
+      $patientId = $patient->id;
+    } elseif ($data['role_id'] == 2) {
       $doctor = Doctor::create([
         'user_id' => $user->id,
         'first_name' => $data['first_name_doctor'],
@@ -67,9 +68,14 @@ class AuthController extends Controller
 
     $token =$user->createToken('auth_token')->plainTextToken;
 
-    return response()->json(['user' => $user, 'token' => $token], 201);
+     return response()->json([
+        'success' => true,
+        'message' => 'Регистрация прошла успешно',
+        'user' => $user,
+        'patient_id' => $patientId,
+        'token' => $token
+    ], 201);
   }
-
   // логин, пока что на email и пароле
   public function login(Request $request)
   {

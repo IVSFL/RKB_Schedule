@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\OfficeController;
 use App\Http\Controllers\AppointmentController;
+use App\Models\Appointment;
 
 /*
 |--------------------------------------------------------------------------
@@ -53,4 +54,5 @@ Route::get('appointments/{id}', [AppointmentController::class, 'showOneAppointme
 Route::post('appointments', [AppointmentController::class, 'createAppointment']);
 Route::put('appointments/{id}', [AppointmentController::class, 'updateAppointment']);
 Route::delete('appointments/{id}', [AppointmentController::class, 'deleteAppointment']);
-
+Route::get('/available_date', [AppointmentController::class, 'getAvailableDate']);
+Route::get('/available_time', [AppointmentController::class, 'getAvailableTime']);

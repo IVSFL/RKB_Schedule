@@ -17,8 +17,8 @@ class CreateAppointmentsTable extends Migration
             $table->id();
             $table->foreignId('patient_id')->constrained('patients')->cascadeOnDelete();
             $table->foreignId('doctor_id')->constrained('doctors')->cascadeOnDelete();
-            $table->foreignId('department_id')->constrained('departments')->cascadeOnDelete();
-            $table->foreignId('office_id')->constrained('offices')->cascadeOnDelete();
+            $table->foreignId('department_id')->nullable()->constrained('departments')->cascadeOnDelete();
+            $table->foreignId('office_id')->nullable()->constrained('offices')->cascadeOnDelete();
             $table->foreignId('type_id')->constrained('appointment_types')->cascadeOnDelete();
 
             // Статус заявки / визита
@@ -33,7 +33,9 @@ class CreateAppointmentsTable extends Migration
             //Даты 
             $table->timestamp('requested_at')->useCurrent(); // Дата и время подачи заявки
             $table->timestamp('confirmed_at')->nullable(); // Дата и время, когда заявка была подтверждена (по умолчанию null)
-            $table->timestamp('appointment_date')->nullable();; // Дата и время приема
+            $table->date('appointment_date')->nullable();; // Дата приема
+            $table->time('appointment_start_time')->nullable(); // Дата начала приема
+            $table->time('appointment_end_time')->nullable(); // Дата окончания приема
             $table->timestamp('completed_at')->nullable(); // Когда состоялся прием
             $table->timestamps();
         });

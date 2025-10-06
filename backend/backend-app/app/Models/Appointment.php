@@ -14,11 +14,14 @@ class Appointment extends Model
       'patient_id',
       'doctor_id',
       'department_id',
-      'room_id',
+      'office_id',
+      'type_id',
       'status',
       'requested_at',
       'confirmed_at',
       'appointment_date',
+      'appointment_start_time',
+      'appointment_end_time',
       'completed_at'
     ];
 

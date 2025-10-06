@@ -88,48 +88,40 @@
               />
             </div>
 
-            <!--Временно-->
-            <div class="form-check">
-              <input
-                type="checkbox"
-                class="form-check-input"
-                id="exampleCheck1"
-                v-model="isDoctor"
-              />
-              <label class="form-check-label" for="exampleCheck1"
-                >Я доктор</label
-              >
-            </div>
-
-            <!-- Тестовая регистрация без времени приема
             <div class="row">
               <div class="row">
                 <div class="col-md-6 mb-3">
                   <label for="date-select" class="form-label"
                     >Дата приема</label
                   >
-                  <select class="form-select" id="date-select">
+                  <select v-model="date" class="form-select" id="date-select">
                     <option selected disabled>Выберите дату</option>
-                    <option value="2025-09-23">23 сентября 2025</option>
-                    <option value="2025-09-24">24 сентября 2025</option>
-                    <option value="2025-09-25">25 сентября 2025</option>
+                    <option v-for="d in dates" :key="d.value" :value="d.value">
+                      {{ d.label }}
+                    </option>
                   </select>
                 </div>
                 <div class="col-md-6 mb-3">
                   <label for="time-select" class="form-label"
                     >Время приема</label
                   >
-                  <select class="form-select" id="time-select">
+                  <select
+                    v-model="selectedSlot"
+                    class="form-select"
+                    id="time-select"
+                  >
                     <option selected disabled>Выберите время</option>
-                    <option value="09:00">09:00</option>
-                    <option value="10:30">10:30</option>
-                    <option value="12:00">12:00</option>
-                    <option value="14:00">14:00</option>
+                    <option
+                      v-for="(slot, index) in times"
+                      :key="index"
+                      :value="slot"
+                    >
+                      {{ slot.start_time }} - {{ slot.end_time }}
+                    </option>
                   </select>
                 </div>
               </div>
             </div>
-            -->
             <div class="d-grid">
               <button type="submit" class="btn btn-primary">Записаться</button>
             </div>
@@ -141,11 +133,12 @@
 </template>
 
 <script>
+import axios from "axios";
+
 export default {
   name: "EntryForm",
   data() {
     return {
-      isDoctor: false,
       form: {
         last_name: "",
         first_name: "",
@@ -154,41 +147,73 @@ export default {
         email: "",
         password: "",
         birth_date: "",
-
-        last_name_doctor: "",
-        first_name_doctor: "",
-        middle_name_doctor: "",
-        phone_doctor: "",
-        birth_date_doctor: "",
       },
+      date: "",
+      time: "",
+      dates: [],
+      times: [],
     };
   },
+  async mounted() {
+    const res = await axios.get("http://127.0.0.1:8000/api/available_date");
+    const receivedDate = res.data;
+
+    this.dates = receivedDate.map((d) => {
+      const day = new Date(d);
+      return {
+        value: d,
+        label: day
+          .toLocaleDateString("ru-RU", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          })
+          .replace(" г.", ""),
+      };
+    });
+    //this.dates = res.data;
+  },
+  watch: {
+    async date(newDate) {
+      if (newDate) {
+        const res = await axios.get(
+          "http://127.0.0.1:8000/api/available_time",
+          {
+            params: { date: newDate },
+          }
+        );
+        this.times = res.data;
+      }
+    },
+  },
   methods: {
-    handleSubmit() {
-      if (this.isDoctor) {
-
-        this.$emit("submit", {
-          last_name_doctor: this.last_name,
-          first_name_doctor: this.first_name,
-          middle_name_doctor: this.middle_name,
-          phone_doctor: this.phone,
+    async handleSubmit() {
+      try {
+        const registerRes = await axios.post("http://127.0.0.1:8000/api/register", {
+          role_id: 1,
           email: this.email,
           password: this.password,
-          birth_date_doctor: this.birth_date,
-          role: 'doctor',
-        });
-      } else {
-
-        this.$emit("submit", {
-          last_name: this.last_name,
           first_name: this.first_name,
+          last_name: this.last_name,
           middle_name: this.middle_name,
-          phone: this.phone,
-          email: this.email,
-          password: this.password,
           birth_date: this.birth_date,
-          role: 'patient',
+          phone: this.phone,
         });
+
+        const patientId = registerRes.data.patient_id;
+        //const userToken = registerRes.data.token;
+
+        await axios.post("http://127.0.0.1:8000/api/appointments", {
+          patient_id: patientId,
+          doctor_id: 1,
+          type_id: 1,
+          appointment_date: this.date,
+          appointment_start_time: this.selectedSlot.start_time,
+          appointment_end_time: this.selectedSlot.end_time,
+        });
+      } catch (err) {
+        console.error(err);
+        alert("ERR");
       }
     },
   },
