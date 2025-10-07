@@ -67,69 +67,56 @@ class AppointmentController extends Controller
     return response()->json(['message' => 'appointment deleted'], 200);
   }
 
-  public function getAvailableDate()
-  {
-    $today = Carbon::today();
+  private const START_WORK = '08:00';
+  private const END_WORK = '15:00';
+  private const SLOT_DURATION = 15;
+
+  public function getAvailableDate() {
     $dates = [];
+    $today = Carbon::today();
 
-    for ($i = 0; count($dates) < 5; $i++) {
-      $date = today()->copy()->addDays($i);
+    for($i = 0; count($dates) < 5; $i++) {
+      $date = $today->copy()->addDays($i);
 
-      if ($date->isWeekend()) continue;
+      if($date->isWeekend()) continue;
 
-      if ($this->hasFreeSlot($date)) {
+      if($this->getAvailableFreeSlot($date)->isNotEmpty()) {
         $dates[] = $date->toDateString();
       }
     }
-
     return response()->json($dates);
   }
 
-  private function hasFreeSlot($date)
-  {
-    $start = Carbon::createFromTime(8, 0, 0);
-    $end = Carbon::createFromTime(15, 0, 0);
+  public function getAvailableTime(Request $request){
+    $date = Carbon::parse($request->query('date'));
+    $slots = $this->getAvailableFreeSlot($date);
 
-    $bookedTimes = Appointment::whereDate('appointment_date', $date)
-      ->pluck('appointment_start_time')
-      ->map(fn($t) => Carbon::parse($t)->format('H:i'))
-      ->toArray();
-
-    while ($start < $end) {
-      $timeSlot = $start->format('H:i');
-      if (!in_array($timeSlot, $bookedTimes)) {
-        return true;
-      }
-      $start->addMinutes(15);
-    }
-    return false;
+    return response()->json($slots);
   }
 
-  public function getAvailableTime(Request $request)
-  {
-    $date = Carbon::parse($request->query('date'));
+  private function getAvailableFreeSlot(Carbon $date) {
+    $start = Carbon::createFromTimeString(self::START_WORK);
+    $end = Carbon::createFromTimeString(self::END_WORK);
 
-    $start = Carbon::createFromTime(8, 0, 0);
-    $end = Carbon::createFromTime(15, 0, 0);
-
-    $bookedTimes = Appointment::whereDate('appointment_date', $date)
+    $booked = Appointment::whereDate('appointment_date', $date)
       ->pluck('appointment_start_time')
       ->map(fn($t) => Carbon::parse($t)->format('H:i'))
       ->toArray();
+    
+    $available = collect();
 
-    $available = [];
-
-    while ($start < $end) {
+    while($start < $end) {
       $startTime = $start->format('H:i');
-      $endTime = $start->copy()->addMinutes(15)->format('H:i');
-      if (!in_array($startTime, $bookedTimes)) {
-        $available[] = [
+      $endTime = $start->copy()->addMinutes(self::SLOT_DURATION)->format('H:i');
+
+      if(!in_array($startTime, $booked)) {
+        $available->push([
           'start_time' => $startTime,
-          'end_time' => $endTime,
-        ];
+          'end_time' => $endTime
+        ]);
       }
-      $start->addMinutes(15);
+      $start->addMinutes(self::SLOT_DURATION);
     }
-    return response()->json($available);
+    return $available;
   }
 }
