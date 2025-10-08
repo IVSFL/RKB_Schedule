@@ -1,0 +1,130 @@
+<template>
+  <div>
+    <div class="container my-4">
+      <div class="card shadow-sm p-4 rounded-3">
+        <h5 class="mb-3 text-center">Настройки уведомлений</h5>
+        <div class="mb-3">
+          <label for="notification-type" class="form-label"
+            >Тип уведомления</label
+          >
+          <select class="form-select" id="notification-type">
+            <option selected disabled>Выберите вариант</option>
+            <option value="email">Электронная почта</option>
+            <option value="sms">SMS</option>
+            <option value="push">Push-уведомление</option>
+          </select>
+        </div>
+        <div class="d-grid">
+          <button type="button" class="btn btn-primary">Сохранить</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="container my-4">
+      <div class="card shadow-sm p-4 rounded-3">
+        <h1 class="h4 mb-4 text-center">Мои записи к врачу</h1>
+
+        <div v-if="appointments.length === 0" class="text-center text-muted">
+          У вас нет записей к врачу
+        </div>
+
+        <div class="row g-3">
+          
+          <div
+          v-for="a in appointments"
+          :key="a.id"
+          class="col-md-4 col-lg-3"
+          >
+
+          <div class="card shadow-sm p-3 h-100">
+            <h5 class="card-title mb-2">
+              {{ formatDate(a.appointment_date) }}
+            </h5>
+            <p class="card-text mb-1">
+              Врач: <strong>{{ a.doctor.first_name }} {{ a.doctor.last_name }}</strong>
+            </p>
+            <p class="mb-1">
+              Время: {{ a.appointment_start_time.slice(0,5) }} - {{ a.appointment_end_time.slice(0,5) }}
+            </p>
+            <span class="badge" :class="badgeClass(a.status)">
+              {{ statusLabel(a.status) }}
+            </span>
+          </div>
+
+          </div>
+
+        </div>
+
+
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import axios from "axios";
+
+export default {
+  name: "PatientAccount",
+  data() {
+    return {
+      appointments: [],
+    };
+  },
+  async mounted() {
+    try {
+      const patientId = localStorage.getItem("this_user_id");
+
+      const res = await axios.get(
+        `http://127.0.0.1:8000/api/appointments/patient/${patientId}`
+      );
+      this.appointments = res.data;
+    } catch (err) {
+      alert("ERR");
+      console.error("ERROR! ", err);
+    }
+  },
+  methods: {
+    formatDate(date) {
+      const d = new Date(date);
+      return d.toLocaleDateString("ru-RU", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      });
+    },
+
+    badgeClass(status) {
+      switch (status) {
+        case "confirmed":
+          return "bg-primary";
+        case "pending":
+          return "bg-warning text-dark";
+        case "complited":
+          return "bg-success";
+        case "cancelled":
+          return "bg-danger";
+        default:
+          return "bg-secondary";
+      }
+    },
+
+    statusLabel(status) {
+      switch (status) {
+        case "confirmed":
+          return "Подтвержден";
+        case "pending":
+          return "Ожидает подтверждения";
+        case "complited":
+          return "Завершено";
+        case "cancelled":
+          return "Отменено";
+        default:
+          return "Неизвестно";
+      }
+    },
+
+    
+  },
+};
+</script>
