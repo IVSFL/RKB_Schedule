@@ -1,10 +1,14 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import HomeView from '@/views/HomeView.vue';
 import EntryView from '@/views/EntryView.vue';
+import AccountView from '@/views/AccountView.vue';
+import LoginView from '@/views/LoginView.vue';
 
 const routes = [
   {path: '/', name: 'Home', component: HomeView},
-  {path: '/entry', name: 'entry', component: EntryView}
+  {path: '/login', name: 'login', component: LoginView},
+  {path: '/entry', name: 'entry', component: EntryView},
+  {path: '/personalAccount', name: 'account', component: AccountView},
 ];
 
 const router = createRouter({

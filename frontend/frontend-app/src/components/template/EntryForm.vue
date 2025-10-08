@@ -200,8 +200,10 @@ export default {
           phone: this.phone,
         });
 
-        const patientId = registerRes.data.patient_id;
+        const patientId = registerRes.data.user_id;
         //const userToken = registerRes.data.token;
+        localStorage.setItem('token', registerRes.data.token);
+        localStorage.setItem('role', 'patient');
 
         await axios.post("http://127.0.0.1:8000/api/appointments", {
           patient_id: patientId,
@@ -211,6 +213,7 @@ export default {
           appointment_start_time: this.selectedSlot.start_time,
           appointment_end_time: this.selectedSlot.end_time,
         });
+        this.$router.push({ name: 'account' });
       } catch (err) {
         console.error(err);
         alert("ERR");

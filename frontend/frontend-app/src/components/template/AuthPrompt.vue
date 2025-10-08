@@ -14,7 +14,7 @@
               </button>
             </div>
             <div class="col-12 col-md-6">
-              <button type="button" class="btn btn-primary w-100">Войти</button>
+              <button @click="goToLogin" type="button" class="btn btn-primary w-100">Войти</button>
             </div>
           </div>
         </div>
@@ -29,7 +29,10 @@ export default {
   methods:{
     goToEntry(){
       this.$router.push({ name: 'entry' });
-    } 
+    },
+    goToLogin(){
+      this.$router.push({ name: 'login' })
+    }
   }
 };
 </script>
