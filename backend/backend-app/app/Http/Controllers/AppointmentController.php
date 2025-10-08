@@ -119,4 +119,16 @@ class AppointmentController extends Controller
     }
     return $available;
   }
+
+  public function getAppointmentPatient($patientId) {
+    $appointment = Appointment::with(['doctor.user'])->where('patient_id', $patientId)->orderBy('appointment_date')->get();
+
+    return response()->json($appointment);
+  }
+
+  public function getAppointmentDoctor($doctorId) {
+    $appointment = Appointment::with(['patient.user'])->where('doctor_id', $doctorId)->orderBy('appointment_date')->get();
+
+    return response()->json($appointment);
+  }
 }

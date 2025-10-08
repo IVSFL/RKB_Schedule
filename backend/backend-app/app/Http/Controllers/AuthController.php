@@ -44,7 +44,7 @@ class AuthController extends Controller
       'password' => Hash::make($data['password']),
     ]);
 
-
+    $userId = null;
     if ($data['role_id'] == 1) {
       $patient = Patient::create([
         'user_id' => $user->id,
@@ -54,7 +54,7 @@ class AuthController extends Controller
         'birth_date' => $data['birth_date'],
         'phone' => $data['phone']
       ]);
-      $patientId = $patient->id;
+      $userId = $patient->id;
     } elseif ($data['role_id'] == 2) {
       $doctor = Doctor::create([
         'user_id' => $user->id,
@@ -64,6 +64,7 @@ class AuthController extends Controller
         'birth_date' => $data['birth_date_doctor'],
         'phone' => $data['phone_doctor']
       ]);
+      $userId = $doctor->id;
     }
 
     $token =$user->createToken('auth_token')->plainTextToken;
@@ -72,10 +73,11 @@ class AuthController extends Controller
         'success' => true,
         'message' => 'Регистрация прошла успешно',
         'user' => $user,
-        'patient_id' => $patientId,
+        'user_id' => $userId,
         'token' => $token
     ], 201);
   }
+
   // логин, пока что на email и пароле
   public function login(Request $request)
   {
@@ -84,7 +86,7 @@ class AuthController extends Controller
       'password' => 'required|string',
     ]);
 
-    $user = User::where('email', $data['email'])->first();
+    $user = User::with(['role', 'patient', 'doctor'])->where('email', $data['email'])->first();
 
     if (!$user || !Hash::check($data['password'], $user->password)) {
       throw ValidationException::withMessages([
@@ -92,15 +94,29 @@ class AuthController extends Controller
       ]);
     }
 
-    if ($user->role == 'patient'){
-      $user->load('patient');
-    } elseif($user->role == 'doctor'){
-      $user->load('doctor');
+    $token = $user->createToken('auth_token')->plainTextToken;
+    $relaredInfo = null;
+
+    if($user->role && $user->role->name == 'patient' && $user->patient) {
+      $relaredInfo = [
+        'id' => $user->patient->id,
+      ];
+    } elseif($user->role && $user->role->name == 'doctor' && $user->doctor) {
+      $relaredInfo = [
+        'id' => $user->doctor->id,
+      ];
     }
 
-    $token = $user->createToken('auth_token')->plainTextToken;
-
-    return response()->json(['user' => $user, 'token' => $token], 200);
+    return response()->json([
+      'success' => true,
+      'user' => [
+        'user_id' => $user->id,
+        'email' => $user->email,
+        'role' => $user->role ? $user->role->name : null,
+      ],
+      'related' => $relaredInfo,
+      'token' => $token
+    ]);
   }
 
   public function checkToken(Request $request) {

@@ -56,3 +56,5 @@ Route::put('appointments/{id}', [AppointmentController::class, 'updateAppointmen
 Route::delete('appointments/{id}', [AppointmentController::class, 'deleteAppointment']);
 Route::get('/available_date', [AppointmentController::class, 'getAvailableDate']);
 Route::get('/available_time', [AppointmentController::class, 'getAvailableTime']);
+Route::get('appointments/patient/{id}', [AppointmentController::class, 'getAppointmentPatient']);
+Route::get('appointments/doctor/{id}', [AppointmentController::class, 'getAppointmentDoctor']);

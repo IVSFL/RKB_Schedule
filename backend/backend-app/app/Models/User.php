@@ -48,7 +48,7 @@ class User extends Authenticatable
     return $this->hasManyThrough(Notification::class, Patient::class);
   }
 
-  public function userRole() {
+  public function role() {
     return $this->belongsTo(UserRole::class);
   }
 }
