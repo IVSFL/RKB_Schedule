@@ -26,7 +26,7 @@
                 :key="i"
                 class="border rounded p-2 mb-2"
                 role="button"
-                @click="showModal = true"
+                @click="openPatientModal(a.patient, a)"
               >
                 Пациент: 
                 <strong
@@ -47,7 +47,7 @@
       </table>
     </div>
 
-    <ModalDoctorAccount :isVisible="showModal" @close="showModal = false"></ModalDoctorAccount>
+    <ModalDoctorAccount :isVisible="showModal" :patient="selectedPatient" :a="selectedAppointment" @close="showModal = false"></ModalDoctorAccount>
 
   </div>
 </template>
@@ -70,7 +70,9 @@ export default {
     return {
       currentMonday: this.getMonday(dayjs()),
       appointments: [],
-      showModal: false
+      showModal: false,
+      selectedPatient: null,
+      selectedAppointment: null,
     };
   },
   computed: {
@@ -98,6 +100,13 @@ export default {
         alert("ERR");
         console.error("ERROR! ", err);
       }
+    },
+    openPatientModal(patient, a) {
+      this.selectedPatient = patient;
+      this.selectedAppointment = a;
+      this.showModal = true;
+      console.log(this.selectedPatient);
+      console.log(a);
     },
     getMonday(date) {
       const day = date.day();
@@ -139,7 +148,7 @@ export default {
           return "Ожидает подтверждения";
         case "complited":
           return "Завершено";
-        case "cancelled":
+        case "rejected":
           return "Отменено";
         default:
           return "Неизвестно";
