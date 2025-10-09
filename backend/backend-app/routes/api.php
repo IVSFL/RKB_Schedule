@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\OfficeController;
 use App\Http\Controllers\AppointmentController;
+use App\Http\Controllers\PatientController;
 use App\Models\Appointment;
 
 /*
@@ -58,3 +59,6 @@ Route::get('/available_date', [AppointmentController::class, 'getAvailableDate']
 Route::get('/available_time', [AppointmentController::class, 'getAvailableTime']);
 Route::get('appointments/patient/{id}', [AppointmentController::class, 'getAppointmentPatient']);
 Route::get('appointments/doctor/{id}', [AppointmentController::class, 'getAppointmentDoctor']);
+
+//Эндпоинты для пациента
+Route::put('patient/confirm/{patientId}/{doctorId}', [PatientController::class, 'confirmPatient']);

@@ -49,12 +49,12 @@ class AppointmentController extends Controller
 
     $data = $request->validate([
       'status' => 'required|in:pending,confirmed,rejected,completed,missed',
-      'confirmed_at' => 'nullable|date',
-      'appointment_date' => 'nullable|date',
       'completed_at' => 'nullable|date'
     ]);
 
-    $appointment->update($data);
+    $appointment->update(array_merge($data, [
+      'confirmed_at' => now(),
+    ]));
 
     return response()->json(['appointment updated' => $appointment], 200);
   }
