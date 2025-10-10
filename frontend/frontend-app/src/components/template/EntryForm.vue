@@ -155,7 +155,7 @@ export default {
     };
   },
   async mounted() {
-    const res = await axios.get("http://127.0.0.1:8000/api/available_date");
+    const res = await axios.get("/available_date");
     const receivedDate = res.data;
 
     this.dates = receivedDate.map((d) => {
@@ -177,7 +177,7 @@ export default {
     async date(newDate) {
       if (newDate) {
         const res = await axios.get(
-          "http://127.0.0.1:8000/api/available_time",
+          "/available_time",
           {
             params: { date: newDate },
           }
@@ -189,7 +189,7 @@ export default {
   methods: {
     async handleSubmit() {
       try {
-        const registerRes = await axios.post("http://127.0.0.1:8000/api/register", {
+        const registerRes = await axios.post("/register", {
           role_id: 1,
           email: this.email,
           password: this.password,
@@ -205,7 +205,7 @@ export default {
         localStorage.setItem('token', registerRes.data.token);
         localStorage.setItem('role', 'patient');
 
-        await axios.post("http://127.0.0.1:8000/api/appointments", {
+        await axios.post("/appointments", {
           patient_id: patientId,
           doctor_id: 1,
           type_id: 1,

@@ -76,7 +76,7 @@ export default {
       const patientId = localStorage.getItem("this_user_id");
 
       const res = await axios.get(
-        `http://127.0.0.1:8000/api/appointments/patient/${patientId}`
+        `/appointments/patient/${patientId}`
       );
       this.appointments = res.data;
     } catch (err) {

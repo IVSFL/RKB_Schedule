@@ -120,7 +120,7 @@ export default {
         const doctorId = localStorage.getItem("this_user_id");
         const patientId = this.patient.id;
         const res = await axios.put(
-          `http://127.0.0.1:8000/api/patient/confirm/${patientId}/${doctorId}`
+          `/patient/confirm/${patientId}/${doctorId}`
         );
         this.localPatient = res.data;
       } catch (err) {
@@ -151,7 +151,7 @@ export default {
       try{
         const appointmentId = this.localAppointment.id;
 
-        const res = await axios.put(`http://127.0.0.1:8000/api/appointments/${appointmentId}`, {
+        const res = await axios.put(`/appointments/${appointmentId}`, {
           status: this.statusPatient,
         });
         console.log(res.data);

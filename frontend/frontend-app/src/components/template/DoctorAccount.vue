@@ -3,9 +3,15 @@
     <div class="main-container my-4 container">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="h4 mb-0">Календарь пациентов</h1>
-        <button @click="nextWeek" type="button" class="btn btn-primary">
-          Следующая неделя
-        </button>
+
+        <div class="d-flex gap-2">
+          <button @click="lastWeek" type="button" class="btn btn-primary">
+            Прошлая неделя
+          </button>
+          <button @click="nextWeek" type="button" class="btn btn-primary">
+            Следующая неделя
+          </button>
+        </div>
       </div>
 
       <table class="table table-bordered text-center align-middle">
@@ -28,14 +34,13 @@
                 role="button"
                 @click="openPatientModal(a.patient, a)"
               >
-                Пациент: 
+                Пациент:
                 <strong
-                  >{{ a.patient.last_name }}
-                  {{ a.patient.first_name }}</strong
+                  >{{ a.patient.last_name }} {{ a.patient.first_name }}</strong
                 ><br />
                 <small>
                   Время: {{ a.appointment_start_time.slice(0, 5) }} -
-                  {{ a.appointment_end_time.slice(0,5) }} </small
+                  {{ a.appointment_end_time.slice(0, 5) }} </small
                 ><br />
                 <span class="badge mt-1" :class="badgeClass(a.status)">
                   {{ statusLabel(a.status) }}
@@ -47,8 +52,12 @@
       </table>
     </div>
 
-    <ModalDoctorAccount :isVisible="showModal" :patient="selectedPatient" :a="selectedAppointment" @close="showModal = false"></ModalDoctorAccount>
-
+    <ModalDoctorAccount
+      :isVisible="showModal"
+      :patient="selectedPatient"
+      :a="selectedAppointment"
+      @close="showModal = false"
+    ></ModalDoctorAccount>
   </div>
 </template>
 
@@ -58,13 +67,12 @@ import dayjs from "dayjs";
 import "dayjs/locale/ru";
 dayjs.locale("ru");
 
-
 import ModalDoctorAccount from "./ModalDoctorAccount.vue";
 
 export default {
   name: "doctorAccount",
-  components:{
-    ModalDoctorAccount
+  components: {
+    ModalDoctorAccount,
   },
   data() {
     return {
@@ -92,7 +100,7 @@ export default {
         const doctorId = localStorage.getItem("this_user_id");
 
         const res = await axios.get(
-          `http://127.0.0.1:8000/api/appointments/doctor/${doctorId}`
+          `/appointments/doctor/${doctorId}`
         );
         this.appointments = res.data;
         console.log(res.data);
@@ -115,6 +123,9 @@ export default {
     },
     nextWeek() {
       this.currentMonday = this.currentMonday.add(7, "day");
+    },
+    lastWeek() {
+      this.currentMonday = this.currentMonday.subtract(7, "day");
     },
     formatDate(date) {
       return date.format("D MMMM YYYY");
@@ -153,7 +164,7 @@ export default {
         default:
           return "Неизвестно";
       }
-    }
+    },
   },
   mounted() {
     this.fetchAppointments();
