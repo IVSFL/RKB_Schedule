@@ -2,18 +2,23 @@
 
 namespace Database\Seeders;
 
-use App\Models\Doctor;
 use Illuminate\Database\Seeder;
+use App\Models\Doctor;
+use App\Models\User;
 
 class DoctorSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     *
-     * @return void
-     */
     public function run()
     {
-        Doctor::create(['user_id' => 1, 'first_name'=>'Иван', 'last_name'=>'Иванов', 'middle_name'=>'Иванович', 'birth_date'=>'2000-01-01', 'phone'=>'89999991245']);
+        $user = User::where('email', 'doctor@mail.ru')->first();
+
+        Doctor::create([
+            'user_id' => $user->id,
+            'first_name' => 'Алексей',
+            'last_name' => 'Морозов',
+            'middle_name' => 'Павлович',
+            'birth_date' => '2000-01-01',
+            'phone' => '79990001122',
+        ]);
     }
 }
