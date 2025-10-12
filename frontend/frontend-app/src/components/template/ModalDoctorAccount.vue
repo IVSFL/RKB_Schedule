@@ -155,6 +155,8 @@ export default {
           status: this.statusPatient,
         });
         console.log(res.data);
+        this.localAppointment.status = this.statusPatient;
+        this.$emit("updated");
       } catch(err) {
         alert('ERR');
         console.error("ERROR! ", err);

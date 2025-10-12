@@ -57,6 +57,7 @@
       :patient="selectedPatient"
       :a="selectedAppointment"
       @close="showModal = false"
+      @updated="fetchAppointments"
     ></ModalDoctorAccount>
   </div>
 </template>
