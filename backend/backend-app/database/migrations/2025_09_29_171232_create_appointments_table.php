@@ -23,7 +23,7 @@ class CreateAppointmentsTable extends Migration
 
             // Статус заявки / визита
             $table->enum('status', [
-              'pending', // Заявка ждет поддтверждения
+              'pending', // Заявка ждет подтверждения
               'confirmed', // Заявка подтверждена
               'rejected', // Заявка отклонена
               'complited', // Прием состоялся

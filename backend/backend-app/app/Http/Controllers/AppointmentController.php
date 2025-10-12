@@ -48,7 +48,7 @@ class AppointmentController extends Controller
     $appointment = Appointment::findOrFail($id);
 
     $data = $request->validate([
-      'status' => 'required|in:pending,confirmed,rejected,completed,missed',
+      'status' => 'required|in:pending,confirmed,rejected,complited,missed',
       'completed_at' => 'nullable|date'
     ]);
 
