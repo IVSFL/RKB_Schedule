@@ -7,6 +7,7 @@ use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\OfficeController;
 use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\PatientController;
+use App\Http\Controllers\TelegramController;
 use App\Models\Appointment;
 
 /*
@@ -62,3 +63,7 @@ Route::get('appointments/doctor/{id}', [AppointmentController::class, 'getAppoin
 
 //Эндпоинты для пациента
 Route::put('patient/confirm/{patientId}/{doctorId}', [PatientController::class, 'confirmPatient']);
+
+
+// Эндпоинты дял Telegram
+Route::post('/telegram/webhook', [TelegramController::class, 'handle']);
