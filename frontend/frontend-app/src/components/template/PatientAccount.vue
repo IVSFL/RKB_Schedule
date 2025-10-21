@@ -11,12 +11,18 @@
             <option selected disabled>Выберите вариант</option>
             <option value="email">Электронная почта</option>
             <option value="sms">SMS</option>
-            <option value="push">Push-уведомление</option>
+            <option value="push">Телеграмм</option>
           </select>
         </div>
         <div class="d-grid">
           <button type="button" class="btn btn-primary">Сохранить</button>
         </div>
+      </div>
+
+      <div class="mb-3 text-center">
+        <button @click="connectTelegram" class="btn btn-primary">
+          Привязать Telegram
+        </button>
       </div>
     </div>
 
@@ -85,6 +91,12 @@ export default {
     }
   },
   methods: {
+    connectTelegram() {
+      const patientId = localStorage.getItem("this_user_id")
+      const botUsername = "RkbScheduleBot"
+      const url = `https://t.me/${botUsername}?start=${patientId}`;
+      window.open(url, "_blanc")
+    },
     formatDate(date) {
       const d = new Date(date);
       return d.toLocaleDateString("ru-RU", {
