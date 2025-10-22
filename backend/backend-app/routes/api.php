@@ -63,6 +63,7 @@ Route::get('appointments/doctor/{id}', [AppointmentController::class, 'getAppoin
 
 //Эндпоинты для пациента
 Route::put('patient/confirm/{patientId}/{doctorId}', [PatientController::class, 'confirmPatient']);
+Route::get('patients/confirm', [PatientController::class, 'showConfirmPatient']);
 
 
 // Эндпоинты дял Telegram

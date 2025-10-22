@@ -27,4 +27,9 @@ class PatientController extends Controller
     return response()->json($patient);
   }
 
+  public function showConfirmPatient() {
+    $patient = Patient::whereNotNull('confirmed_at')->select('id', 'last_name', 'first_name', 'middle_name', 'phone')->get();
+
+    return response()->json($patient);
+  }
 }
