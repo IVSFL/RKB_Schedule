@@ -2,9 +2,31 @@
   <div>
     <div class="main-container my-4 container">
       <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h4 mb-0">Календарь пациентов</h1>
-
-        <div class="d-flex gap-2">
+        <div class="btn-group" role="group">
+          <button
+            @click="showCalendar = true"
+            type="button"
+            class="btn"
+            :class="
+              activeView === 'calendar' ? 'btn-primary' : 'btn-outline-primary'
+            "
+          >
+            Календарь
+          </button>
+          <button
+            @click="showCalendar = false"
+            type="button"
+            class="btn"
+            :class="
+              activeView === 'addPatient'
+                ? 'btn-primary'
+                : 'btn-outline-primary'
+            "
+          >
+            Записать пациента
+          </button>
+        </div>
+        <div v-if="showCalendar" class="d-flex gap-2">
           <button @click="lastWeek" type="button" class="btn btn-primary">
             Прошлая неделя
           </button>
@@ -14,7 +36,10 @@
         </div>
       </div>
 
-      <table class="table table-bordered text-center align-middle">
+      <table
+        v-if="showCalendar"
+        class="table table-bordered text-center align-middle"
+      >
         <thead class="table-light align-middle">
           <tr>
             <th v-for="(day, index) in weekDays" :key="index">
@@ -50,6 +75,152 @@
           </tr>
         </tbody>
       </table>
+
+      <div v-if="!showCalendar">
+        <div class="card">
+          <div class="card-body">
+            <!-- Поиск пациента -->
+            <div class="mb-4">
+              <label class="form-label fw-bold">Поиск пациента</label>
+              <div class="input-group">
+                <input
+                  type="text"
+                  class="form-control"
+                  placeholder="Введите ФИО"
+                  v-model="searchQuery"
+                />
+                <button class="btn btn-outline-secondary" type="button">
+                  <i class="bi bi-search"></i>
+                </button>
+              </div>
+
+              <!-- Результаты поиска -->
+              <div v-if="searchResults.length > 0" class="mt-2">
+                <div class="list-group">
+                  <button
+                    type="button"
+                    class="list-group-item list-group-item-action"
+                    v-for="patient in searchResults"
+                    :key="patient.id"
+                    @click="selectPatientFromSearch(patient)"
+                  >
+                    <div
+                      class="d-flex justify-content-between align-items-center"
+                    >
+                      <div>
+                        <strong
+                          >{{ patient.last_name }} {{ patient.first_name }}
+                          {{ patient.middle_name }}</strong
+                        >
+                        <br />
+                        <small class="text-muted">{{ patient.phone }}</small>
+                      </div>
+                      <i class="bi bi-chevron-right"></i>
+                    </div>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Выбранный пациент -->
+            <div
+              v-if="selectedPatientFromSearch"
+              class="mb-4 p-3 border rounded bg-light"
+            >
+              <div class="d-flex justify-content-between align-items-center">
+                <div>
+                  <h6 class="mb-1">Выбранный пациент:</h6>
+                  <strong
+                    >{{ selectedPatientFromSearch.last_name }}
+                    {{ selectedPatientFromSearch.first_name }}
+                    {{ selectedPatientFromSearch.middle_name }}</strong
+                  >
+                  <div class="text-muted small">
+                    {{ selectedPatientFromSearch.phone }}
+                  </div>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-danger">
+                  <i class="bi bi-x"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Дата и время -->
+            <div class="mb-4">
+              <div class="row">
+                <div class="col-md-6">
+                  <label class="form-label fw-bold">Дата приема</label>
+                  <input type="date" class="form-control" />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-bold">Время приема</label>
+                  <select class="form-select">
+                    <option value="">Выберите время</option>
+                    <option value="09:00">09:00</option>
+                    <option value="09:30">09:30</option>
+                    <option value="10:00">10:00</option>
+                    <option value="10:30">10:30</option>
+                    <option value="11:00">11:00</option>
+                    <option value="11:30">11:30</option>
+                    <option value="12:00">12:00</option>
+                    <option value="12:30">12:30</option>
+                    <option value="13:00">13:00</option>
+                    <option value="13:30">13:30</option>
+                    <option value="14:00">14:00</option>
+                    <option value="14:30">14:30</option>
+                    <option value="15:00">15:00</option>
+                    <option value="15:30">15:30</option>
+                    <option value="16:00">16:00</option>
+                    <option value="16:30">16:30</option>
+                    <option value="17:00">17:00</option>
+                    <option value="17:30">17:30</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Кнопка добавить дату -->
+              <div class="mt-3">
+                <button type="button" class="btn btn-outline-primary">
+                  <i class="bi bi-plus-circle"></i> Добавить дату
+                </button>
+              </div>
+            </div>
+
+            <!-- Список выбранных дат -->
+            <div class="mb-4">
+              <h6 class="fw-bold">Выбранные даты приема:</h6>
+              <div class="list-group">
+                <div
+                  class="list-group-item d-flex justify-content-between align-items-center"
+                >
+                  <div><strong>15.12.2023</strong> в 10:00</div>
+                  <button type="button" class="btn btn-sm btn-outline-danger">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+                <div
+                  class="list-group-item d-flex justify-content-between align-items-center"
+                >
+                  <div><strong>16.12.2023</strong> в 14:30</div>
+                  <button type="button" class="btn btn-sm btn-outline-danger">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Кнопки действия -->
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-secondary">
+                Назад к календарю
+              </button>
+              <button type="button" class="btn btn-success">
+                <i class="bi bi-check-circle"></i> Записать пациента
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <ModalDoctorAccount
@@ -82,6 +253,10 @@ export default {
       showModal: false,
       selectedPatient: null,
       selectedAppointment: null,
+      showCalendar: true,
+      confirmedPatient: [],
+      searchQuery: "",
+      selectedPatientFromSearch: null,
     };
   },
   computed: {
@@ -94,20 +269,41 @@ export default {
         };
       });
     },
+    searchResults() {
+      if (this.searchQuery.length < 2) {
+        return [];
+      }
+
+      const query = this.searchQuery.toLocaleLowerCase().trim();
+
+      return this.confirmedPatient.filter((patient) => {
+        const fullName =
+          `${patient.last_name} ${patient.first_name} ${patient.middle_name}`.toLocaleLowerCase();
+
+        return fullName.includes(query);
+      });
+    },
   },
   methods: {
     async fetchAppointments() {
       try {
         const doctorId = localStorage.getItem("this_user_id");
 
-        const res = await axios.get(
-          `/appointments/doctor/${doctorId}`
-        );
+        const res = await axios.get(`/appointments/doctor/${doctorId}`);
         this.appointments = res.data;
         console.log(res.data);
       } catch (err) {
         alert("ERR");
         console.error("ERROR! ", err);
+      }
+    },
+    async fetchConfirmedPatient() {
+      try {
+        const res = await axios.get("/patients/confirm");
+        this.confirmedPatient = res.data;
+        console.log(res.data);
+      } catch (err) {
+        console.log("ERR ", err);
       }
     },
     openPatientModal(patient, a) {
@@ -135,6 +331,11 @@ export default {
       return this.appointments.filter((a) =>
         dayjs(a.appointment_date).isSame(date, "day")
       );
+    },
+    selectPatientFromSearch(patient) {
+      this.selectedPatientFromSearch = patient;
+      this.searchQuery = "";
+      this.searchResults = [];
     },
     badgeClass(status) {
       switch (status) {
@@ -169,6 +370,7 @@ export default {
   },
   mounted() {
     this.fetchAppointments();
+    this.fetchConfirmedPatient();
   },
 };
 </script>
