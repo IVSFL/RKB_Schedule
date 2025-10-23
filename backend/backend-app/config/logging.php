@@ -83,6 +83,13 @@ return [
                 'host' => env('PAPERTRAIL_URL'),
                 'port' => env('PAPERTRAIL_PORT'),
             ],
+
+        ],
+        'telegram' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/telegram.log'),
+            'level' => 'debug',
+            'days' => 14,
         ],
 
         'stderr' => [
