@@ -14,7 +14,7 @@
             Календарь
           </button>
           <button
-            @click="showCalendar = false"
+            @click="(showCalendar = false), fetchDate()"
             type="button"
             class="btn"
             :class="
@@ -150,58 +150,49 @@
               <div class="row">
                 <div class="col-md-6">
                   <label class="form-label fw-bold">Дата приема</label>
-                  <input type="date" class="form-control" />
+                  <select v-model="date" class="form-select">
+                    <option selected disabled>Выберите дату:</option>
+                    <option v-for="d in dates" :key="d.value" :value="d.value">
+                      {{ d.label }}
+                    </option>
+                  </select>
                 </div>
                 <div class="col-md-6">
                   <label class="form-label fw-bold">Время приема</label>
-                  <select class="form-select">
-                    <option value="">Выберите время</option>
-                    <option value="09:00">09:00</option>
-                    <option value="09:30">09:30</option>
-                    <option value="10:00">10:00</option>
-                    <option value="10:30">10:30</option>
-                    <option value="11:00">11:00</option>
-                    <option value="11:30">11:30</option>
-                    <option value="12:00">12:00</option>
-                    <option value="12:30">12:30</option>
-                    <option value="13:00">13:00</option>
-                    <option value="13:30">13:30</option>
-                    <option value="14:00">14:00</option>
-                    <option value="14:30">14:30</option>
-                    <option value="15:00">15:00</option>
-                    <option value="15:30">15:30</option>
-                    <option value="16:00">16:00</option>
-                    <option value="16:30">16:30</option>
-                    <option value="17:00">17:00</option>
-                    <option value="17:30">17:30</option>
+                  <select v-model="time" class="form-select">
+                    <option selected disabled>Время приема:</option>
+                    <option v-for="t in times" :key="t.time_start" :value="t">
+                      {{ t.start_time }} - {{ t.end_time }}
+                    </option>
                   </select>
                 </div>
               </div>
 
               <!-- Кнопка добавить дату -->
               <div class="mt-3">
-                <button type="button" class="btn btn-outline-primary">
+                <button
+                  @click="addDate()"
+                  type="button"
+                  class="btn btn-outline-primary"
+                >
                   <i class="bi bi-plus-circle"></i> Добавить дату
                 </button>
               </div>
             </div>
 
             <!-- Список выбранных дат -->
-            <div class="mb-4">
+            <div v-if="selectedDateTime.length > 0" class="mb-4">
               <h6 class="fw-bold">Выбранные даты приема:</h6>
               <div class="list-group">
                 <div
                   class="list-group-item d-flex justify-content-between align-items-center"
                 >
-                  <div><strong>15.12.2023</strong> в 10:00</div>
-                  <button type="button" class="btn btn-sm btn-outline-danger">
-                    <i class="bi bi-trash"></i>
-                  </button>
-                </div>
-                <div
-                  class="list-group-item d-flex justify-content-between align-items-center"
-                >
-                  <div><strong>16.12.2023</strong> в 14:30</div>
+                  <div v-for="(item, index) in selectedDateTime" :key="index">
+                    <strong
+                      >{{ formatStringDate(item.date) }}. Время:
+                      {{ item.start_time }} - {{ item.end_time }}</strong
+                    >
+                  </div>
                   <button type="button" class="btn btn-sm btn-outline-danger">
                     <i class="bi bi-trash"></i>
                   </button>
@@ -211,10 +202,11 @@
 
             <!-- Кнопки действия -->
             <div class="d-flex gap-2">
-              <button type="button" class="btn btn-secondary">
-                Назад к календарю
-              </button>
-              <button type="button" class="btn btn-success">
+              <button
+                @click="makeAppointment()"
+                type="button"
+                class="btn btn-success"
+              >
                 <i class="bi bi-check-circle"></i> Записать пациента
               </button>
             </div>
@@ -257,7 +249,22 @@ export default {
       confirmedPatient: [],
       searchQuery: "",
       selectedPatientFromSearch: null,
+      date: "",
+      time: "",
+      dates: [],
+      times: [],
+      selectedDateTime: [],
     };
+  },
+  watch: {
+    async date(newDate) {
+      if (newDate) {
+        const res = await axios.get("/available_time", {
+          params: { date: newDate },
+        });
+        this.times = res.data;
+      }
+    },
   },
   computed: {
     weekDays() {
@@ -285,6 +292,23 @@ export default {
     },
   },
   methods: {
+    async fetchDate() {
+      const res = await axios.get("available_date");
+      const receivedDate = res.data;
+      this.dates = receivedDate.map((d) => {
+        const day = new Date(d);
+        return {
+          value: d,
+          label: day
+            .toLocaleDateString("ru-RU", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            })
+            .replace(" .г", ""),
+        };
+      });
+    },
     async fetchAppointments() {
       try {
         const doctorId = localStorage.getItem("this_user_id");
@@ -304,6 +328,38 @@ export default {
         console.log(res.data);
       } catch (err) {
         console.log("ERR ", err);
+      }
+    },
+    addDate() {
+      if (this.date && this.time) {
+        const newDateTime = {
+          date: this.date,
+          start_time: this.time.start_time,
+          end_time: this.time.end_time,
+          patientId: this.selectedPatientFromSearch.id,
+        };
+        this.selectedDateTime.push(newDateTime);
+      }
+      this.date = "";
+      this.time = "";
+      console.log(this.selectedDateTime);
+    },
+    async makeAppointment() {
+      try {
+        const doctorId = localStorage.getItem("this_user_id");
+        for (const item of this.selectedDateTime) {
+          const res = await axios.post("/appointments", {
+            patient_id: item.patientId,
+            doctor_id: doctorId,
+            type_id: 1,
+            appointment_date: item.date,
+            appointment_start_time: item.start_time,
+            appointment_end_time: item.end_time,
+          });
+          console.log(res);
+        }
+      } catch (err) {
+        console.error("ERR! ", err);
       }
     },
     openPatientModal(patient, a) {
@@ -336,6 +392,9 @@ export default {
       this.selectedPatientFromSearch = patient;
       this.searchQuery = "";
       this.searchResults = [];
+    },
+    formatStringDate(dateString) {
+      return dayjs(dateString).format("D MMMM YYYY");
     },
     badgeClass(status) {
       switch (status) {
