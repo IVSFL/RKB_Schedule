@@ -4,7 +4,7 @@
       <div class="col-md-6">
         <div class="card shadow-sm p-4 rounded-3">
           <h1 class="h4 mb-4 text-center">Записаться к врачу</h1>
-          <form @submit.prevent="handleSubmit">
+          <form @submit.prevent="handleSubmit" class="needs-validation">
             <div class="mb-3">
               <label for="exampleInputSurname" class="form-label"
                 >Фамилия</label
@@ -122,6 +122,24 @@
                 </div>
               </div>
             </div>
+
+            <div
+              v-if="errorMessages.length > 0"
+              class="alert alert-danger alert-dismissible fade show"
+              role="alert"
+            >
+              <div class="d-flex align-items-center">
+                <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+                <div class="flex-grow-1">
+                  <ul class="mb-0 ps-3">
+                    <li v-for="(error, index) in errorMessages" :key="index">
+                      {{ error }}
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
             <div class="d-grid">
               <button type="submit" class="btn btn-primary">Записаться</button>
             </div>
@@ -139,19 +157,18 @@ export default {
   name: "EntryForm",
   data() {
     return {
-      form: {
-        last_name: "",
-        first_name: "",
-        middle_name: "",
-        phone: "",
-        email: "",
-        password: "",
-        birth_date: "",
-      },
+      last_name: "",
+      first_name: "",
+      middle_name: "",
+      phone: "",
+      email: "",
+      password: "",
+      birth_date: "",
       date: "",
       time: "",
       dates: [],
       times: [],
+      errorMessages: [],
     };
   },
   async mounted() {
@@ -176,18 +193,55 @@ export default {
   watch: {
     async date(newDate) {
       if (newDate) {
-        const res = await axios.get(
-          "/available_time",
-          {
-            params: { date: newDate },
-          }
-        );
+        const res = await axios.get("/available_time", {
+          params: { date: newDate },
+        });
         this.times = res.data;
       }
     },
   },
   methods: {
+    validateForm() {
+      const phoneRegex =
+        /^(\+7|8)?[\s-]?\(?\d{3}\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}$/;
+      const birthDate = new Date(this.birthDate);
+      const today = new Date();
+      this.errorMessages = [];
+
+      if (!this.last_name)
+        this.errorMessages.push("Фамилия обязательно для заполнения");
+
+      if (!this.first_name)
+        this.errorMessages.push("Имя обязательно для заполнения");
+
+      if (!this.phone) {
+        this.errorMessages.push("Телефон обязательно для заполнения");
+      } else if (!phoneRegex.test(this.phone)) {
+        this.errorMessages.push("Введите корректный номер телефона");
+      }
+
+      if (!this.email)
+        this.errorMessages.push("Почта обязательно для заполнения");
+
+      if (!this.password) {
+        this.errorMessages.push("Пароль обязательно для заполнения");
+      } else if (this.password.length < 6) {
+        this.errorMessages.push("Пароль должен содержать минимум 6 символов");
+      }
+
+      if (!this.birth_date) {
+        this.errorMessages.push("Дата рождения обязательно для заполнения");
+      } else if (birthDate >= today) {
+        this.errorMessages.push("Дата рождения не может быть в будущем");
+      }
+
+      return this.errorMessages.length === 0;
+    },
     async handleSubmit() {
+      if (this.validateForm()) {
+        return;
+      }
+
       try {
         const registerRes = await axios.post("/register", {
           role_id: 1,
@@ -202,8 +256,8 @@ export default {
 
         const patientId = registerRes.data.user_id;
         //const userToken = registerRes.data.token;
-        localStorage.setItem('token', registerRes.data.token);
-        localStorage.setItem('role', 'patient');
+        localStorage.setItem("token", registerRes.data.token);
+        localStorage.setItem("role", "patient");
 
         await axios.post("/appointments", {
           patient_id: patientId,
@@ -213,10 +267,11 @@ export default {
           appointment_start_time: this.selectedSlot.start_time,
           appointment_end_time: this.selectedSlot.end_time,
         });
-        this.$router.push({ name: 'account' });
+        this.$router.push({ name: "account" });
       } catch (err) {
         console.error(err);
-        alert("ERR");
+        this.errorMessages.push('Ошибка сервера попробуйте позже')
+        //alert("ERR");
       }
     },
   },
