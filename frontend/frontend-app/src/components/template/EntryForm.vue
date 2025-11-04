@@ -238,7 +238,7 @@ export default {
       return this.errorMessages.length === 0;
     },
     async handleSubmit() {
-      if (this.validateForm()) {
+      if (!this.validateForm()) {
         return;
       }
 
@@ -253,11 +253,11 @@ export default {
           birth_date: this.birth_date,
           phone: this.phone,
         });
-
         const patientId = registerRes.data.user_id;
         //const userToken = registerRes.data.token;
         localStorage.setItem("token", registerRes.data.token);
         localStorage.setItem("role", "patient");
+        localStorage.setItem("this_user_id", patientId);
 
         await axios.post("/appointments", {
           patient_id: patientId,
