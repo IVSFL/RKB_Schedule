@@ -32,4 +32,20 @@ class PatientController extends Controller
 
     return response()->json($patient);
   }
+
+  public function editNotificationType($id, $system){
+    $patient = Patient::findOrFail($id);
+    $patient->update([
+      'notification_type' => $system,
+      'updated_at' => now(),
+    ]);
+
+    return response()->json(['message' => 'updated success']);
+  }
+
+  public function getNotificationType($id){
+    $system = Patient::findOrFail($id)->notification_type;
+
+    return response()->json($system);
+  }
 }

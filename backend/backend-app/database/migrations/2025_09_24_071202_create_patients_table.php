@@ -21,6 +21,7 @@ class CreatePatientsTable extends Migration
       $table->string('middle_name');
       $table->date('birth_date');
       $table->string('phone')->unique();
+      $table->enum('notification_type', ['phone', 'sms', 'telegram', 'email'])->default('phone');
       $table->date('confirmed_at')->nullable();
       $table->string('confirmed_by')->nullable();
       $table->timestamps();

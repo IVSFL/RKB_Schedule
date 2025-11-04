@@ -16,6 +16,7 @@ class Patient extends Model
       'middle_name',
       'birth_date',
       'phone',
+      'notification_type',
       'confirmed_at',
       'confirmed_by'
     ];
