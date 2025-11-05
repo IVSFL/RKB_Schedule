@@ -4,113 +4,80 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Patient;
-use Illuminate\Support\Facades\Http;
+use App\Services\TelegramService;
 use Illuminate\Support\Facades\Log;
-
 
 class TelegramController extends Controller
 {
-  public function handle(Request $request)
-  {
-    $data = $request->all();
+    protected $telegramService;
 
-    Log::channel('telegram')->info('Telegram webhook: ', $data);
-
-
-    if (!isset($data['message']['text']) || !isset($data['message']['chat']['id'])) {
-      Log::channel('telegram')->warning('Invalid telegram data ', $data);
-      return response()->json(['message' => 'Invalid data'], 400);
+    public function __construct(TelegramService $telegramService)
+    {
+        $this->telegramService = $telegramService;
     }
 
-    $messageText = $data['message']['text'];
-    $telegramId = $data['message']['chat']['id'];
+    public function handle(Request $request)
+    {
+        $data = $request->all();
+        Log::channel('telegram')->info('Telegram webhook: ', $data);
 
-    try {
-      if (str_starts_with($messageText, '/start')) {
-        $this->handleStartCommand($messageText, $telegramId);
-      } else {
-        $this->sendTelegramMessage($telegramId, "Команда не распознана");
-      }
-    } catch (\Exception $e) {
-      Log::channel('telegram')->error('Telegram handle error: ' . $e->getMessage(), [
-        'exception' => $e,
-        'telegram_id' => $telegramId
-      ]);
+        if (!isset($data['message']['text']) || !isset($data['message']['chat']['id'])) {
+            Log::channel('telegram')->warning('Invalid telegram data ', $data);
+            return response()->json(['message' => 'Invalid data'], 400);
+        }
 
-      $this->sendTelegramMessage($telegramId, "Произошла ошибка");
-    }
-    return response()->json(['status' => 'ok']);
-  }
+        $messageText = $data['message']['text'];
+        $telegramId = $data['message']['chat']['id'];
 
-  private function handleStartCommand($messageText, $telegramId)
-  {
-    $parts = explode(' ', $messageText);
+        try {
+            if (str_starts_with($messageText, '/start')) {
+                $this->handleStartCommand($messageText, $telegramId);
+            } else {
+                // Используем сервис вместо приватного метода!
+                $this->telegramService->sendMessage($telegramId, "Команда не распознана");
+            }
+        } catch (\Exception $e) {
+            Log::channel('telegram')->error('Telegram handle error: ' . $e->getMessage(), [
+                'exception' => $e,
+                'telegram_id' => $telegramId
+            ]);
 
-    if (count($parts) === 2) {
-      $patientId = $parts[1];
-      $patient = Patient::find($patientId);
-
-      if ($patient && $patient->user()) {
-        $patient->user->telegram_id = $telegramId;
-        $patient->user->save();
-
-        $responseText = "Telegram привязан к учетной записи (ID: {$patientId})";
-        $this->sendTelegramMessage($telegramId, $responseText);
-
-        Log::channel('telegram')->info('Telegram success', [
-          'patinet_id' => $patientId,
-          'telegram_id' => $patientId
-        ]);
-      } else {
-        $errorText = "пользователь не найден (ID: {$patientId})";
-        $this->sendTelegramMessage($telegramId, $errorText);
-
-        Log::channel('telegram')->warning('Patient not founded', [
-          'patient_id' => $patientId,
-          'telegram_id' => $telegramId
-        ]);
-      }
-    } else {
-      $this->sendTelegramMessage($telegramId, "Используйте комманду /start {user_id}");
-    }
-  }
-
-  private function sendTelegramMessage($chatId, $text)
-  {
-    $token = env("TELEGRAM_BOT_TOKEN");
-
-    if (!$token) {
-      Log::channel('telegram')->error('Telegram bot token not found');
-      return;
+            $this->telegramService->sendMessage($telegramId, "Произошла ошибка");
+        }
+        
+        return response()->json(['status' => 'ok']);
     }
 
-    $url = "https://api.telegram.org/bot{$token}/sendMessage";
+    private function handleStartCommand($messageText, $telegramId)
+    {
+        $parts = explode(' ', $messageText);
 
-    try {
-      $response = Http::timeout(10)->post($url, [
-        "chat_id" => $chatId,
-        'text' => $text,
-      ]);
+        if (count($parts) === 2) {
+            $patientId = $parts[1];
+            $patient = Patient::find($patientId);
 
-      Log::channel('telegram')->info('Telegram API response:', [
-        'chat_id' => $chatId,
-        'text_sent' => $text,
-        'response_status' => $response->status(),
-        'response_body' => $response->json() ?? $response->body()
-      ]);
+            if ($patient && $patient->user()) {
+                $patient->user->telegram_id = $telegramId;
+                $patient->user->save();
 
-      if (!$response->successful()) {
-        Log::channel('telegram')->error('Telegram API error:', [
-          'status' => $response->status(),
-          'body' => $response->body()
-        ]);
-      }
+                $responseText = "Telegram привязан к учетной записи (ID: {$patientId})";
+                $this->telegramService->sendMessage($telegramId, $responseText);
 
-    } catch (\Exception $e) {
-      Log::channel('telegram')->error('Telegram send message error: ' . $e->getMessage(), [
-        'chat_id' => $chatId,
-        'text' => $text
-      ]);
+                Log::channel('telegram')->info('Telegram success', [
+                    'patient_id' => $patientId,
+                    'telegram_id' => $telegramId
+                ]);
+            } else {
+                $errorText = "Пользователь не найден (ID: {$patientId})";
+                $this->telegramService->sendMessage($telegramId, $errorText);
+
+                Log::channel('telegram')->warning('Patient not founded', [
+                    'patient_id' => $patientId,
+                    'telegram_id' => $telegramId
+                ]);
+            }
+        } else {
+            $this->telegramService->sendMessage($telegramId, "Используйте команду /start {user_id}");
+        }
     }
-  }
 }
