@@ -51,4 +51,20 @@ class User extends Authenticatable
   public function role() {
     return $this->belongsTo(UserRole::class);
   }
+
+  public function hasRoleByName($roleName) {
+    return $this->role && $this->role->name === $roleName;
+  }
+
+  public function isPatient(){
+    return $this->hasRoleByName('patient');
+  }
+
+  public function isAdmin(){
+    return $this->hasRoleByName('admin');
+  }
+
+  public function isDoctor(){
+    return $this->hasRoleByName('doctor');
+  }
 }

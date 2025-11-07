@@ -67,7 +67,7 @@ class AuthController extends Controller
       $userId = $doctor->id;
     }
 
-    $token =$user->createToken('auth_token')->plainTextToken;
+    $token = $user->createToken('auth_token')->plainTextToken;
 
      return response()->json([
         'success' => true,
