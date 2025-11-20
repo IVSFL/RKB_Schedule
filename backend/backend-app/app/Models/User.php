@@ -43,6 +43,10 @@ class User extends Authenticatable
     return $this->hasOne(Doctor::class);
   }
 
+  public function admin() {
+    return $this->hasOne(Admin::class);
+  }
+
   public function notifications()
   {
     return $this->hasManyThrough(Notification::class, Patient::class);

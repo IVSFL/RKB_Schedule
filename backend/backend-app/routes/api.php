@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
@@ -26,6 +27,7 @@ Route::post('register', [AuthController::class, 'register']);
 Route::post('login', [AuthController::class, 'login']);
 Route::post('loginTG', [AuthController::class, 'loginTG']);
 
+
 Route::post('appointments', [AppointmentController::class, 'createAppointment']);
 Route::get('/available_date', [AppointmentController::class, 'getAvailableDate']);
 Route::get('/available_time', [AppointmentController::class, 'getAvailableTime']);
@@ -47,12 +49,15 @@ Route::middleware('auth:sanctum')->group(function () {
   Route::middleware('role:doctor')->prefix('doctor')->group(function () {
     Route::get('appointments/doctor/{id}', [AppointmentController::class, 'getAppointmentDoctor']);
     Route::put('appointments/{id}', [AppointmentController::class, 'updateAppointment']);
+    Route::put('appointments/{id}', [AppointmentController::class, 'updateAppointment']);
 
     Route::put('patient/confirm/{patientId}/{doctorId}', [PatientController::class, 'confirmPatient']);
     Route::get('patients/confirm', [PatientController::class, 'showConfirmPatient']);
   });
 
   Route::middleware('role:admin')->prefix('admin')->group(function () {
+    Route::post('register/admin', [AuthController::class, 'registerAdmin']);
+
     Route::get('departments', [DepartmentController::class, 'showAllDepartment']);
     Route::get('departments/{id}', [DepartmentController::class, 'showOneDepartment']);
     Route::post('departments', [DepartmentController::class, 'createDepartment']);
@@ -65,7 +70,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('office/{id}', [OfficeController::class, 'updateRoom']);
     Route::delete('office/{id}', [OfficeController::class, 'deleteRoom']);
 
-
+    Route::get('start-command', [AdminController::class, 'startCommand']);
   });
 
   Route::middleware('role:admin, doctor')->prefix('menagment')->group(function () {

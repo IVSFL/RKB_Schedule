@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Patient;
 use App\Models\Doctor;
+use App\Models\Admin;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use App\Models\User;
@@ -78,6 +79,31 @@ class AuthController extends Controller
     ], 201);
   }
 
+  public function registerAdmin(Request $request) {
+    $data = $request->validate([
+      'email' => 'required|email|unique:users',
+      'password' => 'required|min:12', 
+      'last_name' => 'required',
+      'first_name' => 'required',
+      'middle_name' => 'required',
+    ]);
+
+    $user = User::create([
+      'role_id' => 3,
+      'email' => $data['email'],
+      'telegram_id' => null,
+      'password' => Hash::make($data['password']),
+    ]);
+
+    $admin = Admin::create([
+      'user_id' => $user->id,
+      'last_name' => $data['last_name'],
+      'first_name' => $data['first_name'],
+      'middle_name' => $data['middle_name'],
+    ]);
+
+    return response()->json(['message' => 'Admin created'], 201);
+  }
   // логин, пока что на email и пароле
   public function login(Request $request)
   {
@@ -104,6 +130,10 @@ class AuthController extends Controller
     } elseif($user->role && $user->role->name == 'doctor' && $user->doctor) {
       $relaredInfo = [
         'id' => $user->doctor->id,
+      ];
+    } elseif($user->role && $user->role->name === 'admin' && $user->admin) {
+      $relaredInfo = [
+        'id' => $user->admin->id,
       ];
     }
 
