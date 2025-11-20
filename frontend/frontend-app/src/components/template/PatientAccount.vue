@@ -5,10 +5,7 @@
         <h5 class="mb-3 text-center">Настройки уведомлений</h5>
         <div class="mb-3">
           <label for="notification-type" class="form-label">Тип уведомления</label>
-          <select 
-          v-model="selectedNotificationType"
-          class="form-select" 
-          id="notification-type">
+          <select v-model="selectedNotificationType" class="form-select" id="notification-type">
             <option :value="notificationType" disabled>{{ notificationLable(notificationType) }}</option>
             <option v-for="(item, index) in filtredNotificationType" :key="index" :value="item">
               {{ notificationLable(item) }}
@@ -89,9 +86,9 @@ export default {
   methods: {
     connectTelegram() {
       const patientId = localStorage.getItem("this_user_id")
-      const botUsername = "RkbScheduleBot"
+      const botUsername = "ivsfl_bot"
       const url = `https://t.me/${botUsername}?start=${patientId}`;
-      window.open(url, "_blanc")
+      window.open(url, "_blank")
     },
     formatDate(date) {
       const d = new Date(date);
@@ -104,9 +101,15 @@ export default {
     async fetchAppointment() {
       try {
         const patientId = localStorage.getItem("this_user_id");
+        const token = localStorage.getItem("token");
 
         const res = await axios.get(
-          `/appointments/patient/${patientId}`
+          `patient/appointments/patient/${patientId}`, {
+          'headers': {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        }
         );
         this.appointments = res.data;
       } catch (err) {
@@ -130,9 +133,9 @@ export default {
     async sendNotificationType() {
       const patientId = localStorage.getItem("this_user_id");
       const system = this.selectedNotificationType
-      try{
+      try {
         await axios.put(`patients/notification-type/${patientId}}/${system}`);
-      } catch(err) {
+      } catch (err) {
         alert('Err!');
         console.error('ERR! ', err);
       }

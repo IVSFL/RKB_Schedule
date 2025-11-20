@@ -4,20 +4,14 @@
       <div class="modal-content shadow-lg border-0 rounded-4 overflow-hidden">
         <div class="modal-header bg-primary text-white">
           <h5 class="modal-title">Информация о пациенте</h5>
-          <button
-            type="button"
-            class="btn-close btn-close-white"
-            @click="$emit('close')"
-          ></button>
+          <button type="button" class="btn-close btn-close-white" @click="$emit('close')"></button>
         </div>
 
         <div class="modal-body bg-light">
           <div v-if="patient" class="card border-0 shadow-sm p-3">
             <div class="d-flex align-items-center mb-3">
-              <div
-                class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3"
-                style="width: 60px; height: 60px; font-size: 24px"
-              >
+              <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3"
+                style="width: 60px; height: 60px; font-size: 24px">
                 {{ patient.first_name[0] }}{{ patient.last_name[0] }}
               </div>
               <div>
@@ -27,17 +21,13 @@
                 </h5>
                 <p class="text-muted mb-0">Пациент #{{ patient.id }}</p>
                 <div v-if="localPatient.confirmed_at === null">
-                  <button
-                    @click="confirmPatient"
-                    class="btn btn-primary"
-                    style="margin-top: 0.2rem"
-                  >
+                  <button @click="confirmPatient" class="btn btn-primary" style="margin-top: 0.2rem">
                     Подтвердить пользователя
                   </button>
                 </div>
                 <strong v-if="localPatient.confirmed_at" class="text-success">
-                    Пациент подтверждён! <br>
-                    {{ labelStatus(localAppointment.status) }}
+                  Пациент подтверждён! <br>
+                  {{ labelStatus(localAppointment.status) }}
                 </strong>
               </div>
             </div>
@@ -66,18 +56,10 @@
         </div>
 
         <div class="modal-footer bg-white border-0">
-          <button
-            class="btn btn-secondary"
-            style="margin-right: 0.5rem"
-            @click="$emit('close')"
-          >
+          <button class="btn btn-secondary" style="margin-right: 0.5rem" @click="$emit('close')">
             Закрыть
           </button>
-          <button
-            class="btn btn-primary"
-            style="margin-right: 0.5rem"
-            @click="saveStatus"
-          >
+          <button class="btn btn-primary" style="margin-right: 0.5rem" @click="saveStatus">
             Сохранить
           </button>
         </div>
@@ -119,13 +101,23 @@ export default {
       try {
         const doctorId = localStorage.getItem("this_user_id");
         const patientId = this.patient.id;
+        const token = localStorage.getItem("token");
+
         const res = await axios.put(
-          `/patient/confirm/${patientId}/${doctorId}`
+          `doctor/patient/confirm/${patientId}/${doctorId}`,
+          {},                                   // тело пустое
+          {                                     // тут headers !!!
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            }
+          }
         );
+
         this.localPatient = res.data;
       } catch (err) {
         alert("ERR");
-        console.error("ERROR! ", err);
+        console.error(err);
       }
     },
     filterAppointment(currentStatus) {
@@ -148,23 +140,28 @@ export default {
       }
     },
     async saveStatus() {
-      try{
+      try {
         const appointmentId = this.localAppointment.id;
+        const token = localStorage.getItem("token");
 
-        const res = await axios.put(`/appointments/${appointmentId}`, {
+        const res = await axios.put(`doctor/appointments/${appointmentId}`, {
+          'headers': {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
           status: this.statusPatient,
         });
         console.log(res.data);
         this.localAppointment.status = this.statusPatient;
         this.$emit("updated");
-      } catch(err) {
+      } catch (err) {
         alert('ERR');
         console.error("ERROR! ", err);
       }
     }
   },
-  mounted() {},
-  watch:{
+  mounted() { },
+  watch: {
     patient(newValue) {
       this.localPatient = { ...newValue };
     },
@@ -204,6 +201,7 @@ export default {
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -214,6 +212,7 @@ export default {
     transform: translateY(30px);
     opacity: 0;
   }
+
   to {
     transform: translateY(0);
     opacity: 1;

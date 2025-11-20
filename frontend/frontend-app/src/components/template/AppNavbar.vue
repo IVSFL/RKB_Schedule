@@ -16,6 +16,7 @@
 </template>
 
 <script>
+import axios from 'axios';
 export default {
   name: "AppNavbar",
   computed: {
@@ -29,6 +30,12 @@ export default {
 
       if (this.isInAccount) {
          localStorage.clear();
+         axios.get('/logout', {
+          'headers': {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+         })
         this.$router.push('/');
       } else if (token) {
         this.$router.push('/personalAccount');

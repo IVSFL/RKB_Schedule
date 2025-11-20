@@ -3,26 +3,14 @@
     <div class="main-container my-4 container">
       <div class="d-flex justify-content-between align-items-center mb-3">
         <div class="btn-group" role="group">
-          <button
-            @click="showCalendar = true"
-            type="button"
-            class="btn"
-            :class="
-              activeView === 'calendar' ? 'btn-primary' : 'btn-outline-primary'
-            "
-          >
+          <button @click="showCalendar = true" type="button" class="btn" :class="activeView === 'calendar' ? 'btn-primary' : 'btn-outline-primary'
+            ">
             Календарь
           </button>
-          <button
-            @click="(showCalendar = false), fetchDate()"
-            type="button"
-            class="btn"
-            :class="
-              activeView === 'addPatient'
-                ? 'btn-primary'
-                : 'btn-outline-primary'
-            "
-          >
+          <button @click="(showCalendar = false), fetchDate()" type="button" class="btn" :class="activeView === 'addPatient'
+              ? 'btn-primary'
+              : 'btn-outline-primary'
+            ">
             Записать пациента
           </button>
         </div>
@@ -36,10 +24,7 @@
         </div>
       </div>
 
-      <table
-        v-if="showCalendar"
-        class="table table-bordered text-center align-middle"
-      >
+      <table v-if="showCalendar" class="table table-bordered text-center align-middle">
         <thead class="table-light align-middle">
           <tr>
             <th v-for="(day, index) in weekDays" :key="index">
@@ -52,21 +37,13 @@
         <tbody>
           <tr>
             <td v-for="(day, index) in weekDays" :key="index">
-              <div
-                v-for="(a, i) in appointmentsByDate(day.date)"
-                :key="i"
-                class="border rounded p-2 mb-2"
-                role="button"
-                @click="openPatientModal(a.patient, a)"
-              >
+              <div v-for="(a, i) in appointmentsByDate(day.date)" :key="i" class="border rounded p-2 mb-2" role="button"
+                @click="openPatientModal(a.patient, a)">
                 Пациент:
-                <strong
-                  >{{ a.patient.last_name }} {{ a.patient.first_name }}</strong
-                ><br />
+                <strong>{{ a.patient.last_name }} {{ a.patient.first_name }}</strong><br />
                 <small>
                   Время: {{ a.appointment_start_time.slice(0, 5) }} -
-                  {{ a.appointment_end_time.slice(0, 5) }} </small
-                ><br />
+                  {{ a.appointment_end_time.slice(0, 5) }} </small><br />
                 <span class="badge mt-1" :class="badgeClass(a.status)">
                   {{ statusLabel(a.status) }}
                 </span>
@@ -83,12 +60,7 @@
             <div class="mb-4">
               <label class="form-label fw-bold">Поиск пациента</label>
               <div class="input-group">
-                <input
-                  type="text"
-                  class="form-control"
-                  placeholder="Введите ФИО"
-                  v-model="searchQuery"
-                />
+                <input type="text" class="form-control" placeholder="Введите ФИО" v-model="searchQuery" />
                 <button class="btn btn-outline-secondary" type="button">
                   <i class="bi bi-search"></i>
                 </button>
@@ -97,21 +69,12 @@
               <!-- Результаты поиска -->
               <div v-if="searchResults.length > 0" class="mt-2">
                 <div class="list-group">
-                  <button
-                    type="button"
-                    class="list-group-item list-group-item-action"
-                    v-for="patient in searchResults"
-                    :key="patient.id"
-                    @click="selectPatientFromSearch(patient)"
-                  >
-                    <div
-                      class="d-flex justify-content-between align-items-center"
-                    >
+                  <button type="button" class="list-group-item list-group-item-action" v-for="patient in searchResults"
+                    :key="patient.id" @click="selectPatientFromSearch(patient)">
+                    <div class="d-flex justify-content-between align-items-center">
                       <div>
-                        <strong
-                          >{{ patient.last_name }} {{ patient.first_name }}
-                          {{ patient.middle_name }}</strong
-                        >
+                        <strong>{{ patient.last_name }} {{ patient.first_name }}
+                          {{ patient.middle_name }}</strong>
                         <br />
                         <small class="text-muted">{{ patient.phone }}</small>
                       </div>
@@ -123,18 +86,13 @@
             </div>
 
             <!-- Выбранный пациент -->
-            <div
-              v-if="selectedPatientFromSearch"
-              class="mb-4 p-3 border rounded bg-light"
-            >
+            <div v-if="selectedPatientFromSearch" class="mb-4 p-3 border rounded bg-light">
               <div class="d-flex justify-content-between align-items-center">
                 <div>
                   <h6 class="mb-1">Выбранный пациент:</h6>
-                  <strong
-                    >{{ selectedPatientFromSearch.last_name }}
+                  <strong>{{ selectedPatientFromSearch.last_name }}
                     {{ selectedPatientFromSearch.first_name }}
-                    {{ selectedPatientFromSearch.middle_name }}</strong
-                  >
+                    {{ selectedPatientFromSearch.middle_name }}</strong>
                   <div class="text-muted small">
                     {{ selectedPatientFromSearch.phone }}
                   </div>
@@ -170,11 +128,7 @@
 
               <!-- Кнопка добавить дату -->
               <div class="mt-3">
-                <button
-                  @click="addDate()"
-                  type="button"
-                  class="btn btn-outline-primary"
-                >
+                <button @click="addDate()" type="button" class="btn btn-outline-primary">
                   <i class="bi bi-plus-circle"></i> Добавить дату
                 </button>
               </div>
@@ -184,14 +138,10 @@
             <div v-if="selectedDateTime.length > 0" class="mb-4">
               <h6 class="fw-bold">Выбранные даты приема:</h6>
               <div class="list-group">
-                <div
-                  class="list-group-item d-flex justify-content-between align-items-center"
-                >
+                <div class="list-group-item d-flex justify-content-between align-items-center">
                   <div v-for="(item, index) in selectedDateTime" :key="index">
-                    <strong
-                      >{{ formatStringDate(item.date) }}. Время:
-                      {{ item.start_time }} - {{ item.end_time }}</strong
-                    >
+                    <strong>{{ formatStringDate(item.date) }}. Время:
+                      {{ item.start_time }} - {{ item.end_time }}</strong>
                   </div>
                   <button type="button" class="btn btn-sm btn-outline-danger">
                     <i class="bi bi-trash"></i>
@@ -202,11 +152,7 @@
 
             <!-- Кнопки действия -->
             <div class="d-flex gap-2">
-              <button
-                @click="makeAppointment()"
-                type="button"
-                class="btn btn-success"
-              >
+              <button @click="makeAppointment()" type="button" class="btn btn-success">
                 <i class="bi bi-check-circle"></i> Записать пациента
               </button>
             </div>
@@ -215,13 +161,8 @@
       </div>
     </div>
 
-    <ModalDoctorAccount
-      :isVisible="showModal"
-      :patient="selectedPatient"
-      :a="selectedAppointment"
-      @close="showModal = false"
-      @updated="fetchAppointments"
-    ></ModalDoctorAccount>
+    <ModalDoctorAccount :isVisible="showModal" :patient="selectedPatient" :a="selectedAppointment"
+      @close="showModal = false" @updated="fetchAppointments"></ModalDoctorAccount>
   </div>
 </template>
 
@@ -312,8 +253,14 @@ export default {
     async fetchAppointments() {
       try {
         const doctorId = localStorage.getItem("this_user_id");
+        const token = localStorage.getItem("token");
 
-        const res = await axios.get(`/appointments/doctor/${doctorId}`);
+        const res = await axios.get(`doctor/appointments/doctor/${doctorId}`, {
+          'headers': {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        });
         this.appointments = res.data;
         console.log(res.data);
       } catch (err) {
@@ -322,8 +269,14 @@ export default {
       }
     },
     async fetchConfirmedPatient() {
+      const token = localStorage.getItem("token");
       try {
-        const res = await axios.get("/patients/confirm");
+        const res = await axios.get("doctor/patients/confirm", {
+          'headers': {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        });
         this.confirmedPatient = res.data;
         console.log(res.data);
       } catch (err) {
