@@ -4,14 +4,20 @@
       <div class="modal-content shadow-lg border-0 rounded-4 overflow-hidden">
         <div class="modal-header bg-primary text-white">
           <h5 class="modal-title">Информация о пациенте</h5>
-          <button type="button" class="btn-close btn-close-white" @click="$emit('close')"></button>
+          <button
+            type="button"
+            class="btn-close btn-close-white"
+            @click="$emit('close')"
+          ></button>
         </div>
 
         <div class="modal-body bg-light">
           <div v-if="patient" class="card border-0 shadow-sm p-3">
             <div class="d-flex align-items-center mb-3">
-              <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3"
-                style="width: 60px; height: 60px; font-size: 24px">
+              <div
+                class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3"
+                style="width: 60px; height: 60px; font-size: 24px"
+              >
                 {{ patient.first_name[0] }}{{ patient.last_name[0] }}
               </div>
               <div>
@@ -21,12 +27,16 @@
                 </h5>
                 <p class="text-muted mb-0">Пациент #{{ patient.id }}</p>
                 <div v-if="localPatient.confirmed_at === null">
-                  <button @click="confirmPatient" class="btn btn-primary" style="margin-top: 0.2rem">
+                  <button
+                    @click="confirmPatient"
+                    class="btn btn-primary"
+                    style="margin-top: 0.2rem"
+                  >
                     Подтвердить пользователя
                   </button>
                 </div>
                 <strong v-if="localPatient.confirmed_at" class="text-success">
-                  Пациент подтверждён! <br>
+                  Пациент подтверждён! <br />
                   {{ labelStatus(localAppointment.status) }}
                 </strong>
               </div>
@@ -42,10 +52,22 @@
             </ul>
 
             <div class="mt3" v-if="localAppointment">
-              <label for="statusPatient" class="form-label">Статус записи:</label>
-              <select id="statusPatient" class="form-select" v-model="statusPatient">
+              <label for="statusPatient" class="form-label"
+                >Статус записи:</label
+              >
+              <select
+                id="statusPatient"
+                class="form-select"
+                v-model="statusPatient"
+              >
                 <option value="" disabled>Изменить статус, заявки</option>
-                <option v-for="status in filterStatus" :key="status" :value="status">{{ labelStatus(status) }}</option>
+                <option
+                  v-for="status in filterStatus"
+                  :key="status"
+                  :value="status"
+                >
+                  {{ labelStatus(status) }}
+                </option>
               </select>
             </div>
           </div>
@@ -56,10 +78,18 @@
         </div>
 
         <div class="modal-footer bg-white border-0">
-          <button class="btn btn-secondary" style="margin-right: 0.5rem" @click="$emit('close')">
+          <button
+            class="btn btn-secondary"
+            style="margin-right: 0.5rem"
+            @click="$emit('close')"
+          >
             Закрыть
           </button>
-          <button class="btn btn-primary" style="margin-right: 0.5rem" @click="saveStatus">
+          <button
+            class="btn btn-primary"
+            style="margin-right: 0.5rem"
+            @click="saveStatus"
+          >
             Сохранить
           </button>
         </div>
@@ -77,8 +107,8 @@ export default {
     return {
       localPatient: null,
       localAppointment: null,
-      statusPatient: '',
-      appointmentStatus: ['confirmed', 'pending', 'complited', 'rejected'],
+      statusPatient: "",
+      appointmentStatus: ["confirmed", "pending", "complited", "rejected"],
       filterStatus: [],
     };
   },
@@ -94,7 +124,7 @@ export default {
     a: {
       type: Object,
       default: null,
-    }
+    },
   },
   methods: {
     async confirmPatient() {
@@ -105,12 +135,13 @@ export default {
 
         const res = await axios.put(
           `doctor/patient/confirm/${patientId}/${doctorId}`,
-          {},                                   // тело пустое
-          {                                     // тут headers !!!
+          {}, // тело пустое
+          {
+            // тут headers !!!
             headers: {
               Authorization: `Bearer ${token}`,
-              'Content-Type': 'application/json'
-            }
+              "Content-Type": "application/json",
+            },
           }
         );
 
@@ -122,7 +153,9 @@ export default {
     },
     filterAppointment(currentStatus) {
       this.filterStatus = [];
-      this.filterStatus = this.appointmentStatus.filter(ap => ap !== currentStatus);
+      this.filterStatus = this.appointmentStatus.filter(
+        (ap) => ap !== currentStatus
+      );
       console.log(this.filterStatus);
     },
     labelStatus(status) {
@@ -144,23 +177,26 @@ export default {
         const appointmentId = this.localAppointment.id;
         const token = localStorage.getItem("token");
 
-        const res = await axios.put(`doctor/appointments/${appointmentId}`, {
-          'headers': {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          },
-          status: this.statusPatient,
-        });
+        const res = await axios.put(
+          `/doctor/appointments/${appointmentId}`,
+          { status: this.statusPatient }, // <-- ТЕЛО ЗАПРОСА
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
         console.log(res.data);
         this.localAppointment.status = this.statusPatient;
         this.$emit("updated");
       } catch (err) {
-        alert('ERR');
+        alert("ERR");
         console.error("ERROR! ", err);
       }
-    }
+    },
   },
-  mounted() { },
+  mounted() {},
   watch: {
     patient(newValue) {
       this.localPatient = { ...newValue };
@@ -169,8 +205,8 @@ export default {
       this.localAppointment = { ...newValue };
       console.log(this.localAppointment);
       this.filterAppointment(this.localAppointment.status);
-    }
-  }
+    },
+  },
 };
 </script>
 
