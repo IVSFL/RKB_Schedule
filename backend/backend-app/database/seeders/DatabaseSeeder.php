@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
         OfficeSeeder::class,
         UserSeeder::class,
         DoctorSeeder::class,
+        AdminSeeder::class,
         PatientSeeder::class,
         AppointmentSeeder::class,
       ]);
