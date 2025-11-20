@@ -26,6 +26,7 @@ use App\Models\Appointment;
 Route::post('register', [AuthController::class, 'register']);
 Route::post('login', [AuthController::class, 'login']);
 Route::post('loginTG', [AuthController::class, 'loginTG']);
+Route::post('/telegram/webhook', [TelegramController::class, 'handle']);
 
 
 Route::post('appointments', [AppointmentController::class, 'createAppointment']);
@@ -35,7 +36,6 @@ Route::get('/available_time', [AppointmentController::class, 'getAvailableTime']
 Route::middleware('auth:sanctum')->group(function () {
   Route::get('/checkToken', [AuthController::class, 'checkToken']);
   Route::post('/logout', [AuthController::class, 'logout']);
-  Route::post('/telegram/webhook', [TelegramController::class, 'handle']);
 
 
   Route::middleware('role:patient')->prefix('patient')->group(function () {
