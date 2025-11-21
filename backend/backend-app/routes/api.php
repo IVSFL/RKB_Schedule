@@ -10,6 +10,7 @@ use App\Http\Controllers\AppointmentController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\TelegramController;
 use App\Models\Appointment;
+use App\Http\Controllers\MailController;
 
 /*
 |--------------------------------------------------------------------------
@@ -21,6 +22,8 @@ use App\Models\Appointment;
 | is assigned the "api" middleware group. Enjoy building your API!
 |
 */
+
+Route::get('/send-test-mail', [MailController::class, 'send']);
 
 // Эндпоинты для регистрация\логина
 Route::post('register', [AuthController::class, 'register']);
