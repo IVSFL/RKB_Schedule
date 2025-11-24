@@ -56,6 +56,10 @@ class User extends Authenticatable
     return $this->belongsTo(UserRole::class);
   }
 
+  public function emailVerification() {
+    return $this->hasOne(EmailVerification::class);
+  }
+
   public function hasRoleByName($roleName) {
     return $this->role && $this->role->name === $roleName;
   }
