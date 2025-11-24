@@ -22,6 +22,10 @@ use App\Http\Controllers\MailController;
 | is assigned the "api" middleware group. Enjoy building your API!
 |
 */
+Route::get('test-mail', [MailController::class, 'testMail']);
+
+Route::post('/check-code/{userId}', [MailController::class, 'checkCode']);
+Route::get('/email/resend/{userId}', [MailController::class, 'resendCode']);
 
 Route::get('/send-test-mail', [MailController::class, 'send']);
 
