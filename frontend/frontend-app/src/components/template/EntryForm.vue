@@ -253,21 +253,23 @@ export default {
           birth_date: this.birth_date,
           phone: this.phone,
         });
-        const patientId = registerRes.data.user_id;
+        const profileId = registerRes.data.profile_id;
+        const userId = registerRes.data.user_id;
         //const userToken = registerRes.data.token;
-        localStorage.setItem("token", registerRes.data.token);
+        //localStorage.setItem("token", registerRes.data.token);
         localStorage.setItem("role", "patient");
-        localStorage.setItem("this_user_id", patientId);
+        localStorage.setItem("profile_id", profileId);
+        localStorage.setItem("this_user_id", userId);
 
         await axios.post("/appointments", {
-          patient_id: patientId,
+          patient_id: profileId,
           doctor_id: 1,
           type_id: 1,
           appointment_date: this.date,
           appointment_start_time: this.selectedSlot.start_time,
           appointment_end_time: this.selectedSlot.end_time,
         });
-        this.$router.push({ name: "account" });
+        this.$router.push({ name: "verified" });
       } catch (err) {
         console.error(err);
         this.errorMessages.push('Ошибка сервера попробуйте позже')
