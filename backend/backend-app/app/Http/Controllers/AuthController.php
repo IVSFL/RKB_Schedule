@@ -2,18 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Models\Patient;
 use App\Models\Doctor;
 use App\Models\Admin;
+use App\Models\EmailVerification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use App\Models\User;
 use Illuminate\Validation\ValidationException;
+use App\Services\MailService;
 
 class AuthController extends Controller
 {
   // Регистрация
-  public function register(Request $request)
+  public function register(Request $request, MailService $mailService)
   {
     $data = $request->validate([
       //Поля для таблицы Users
@@ -68,14 +70,21 @@ class AuthController extends Controller
       $userId = $doctor->id;
     }
 
-    $token = $user->createToken('auth_token')->plainTextToken;
+    $code = mt_rand(100000, 999999);
+    EmailVerification::create([
+      'user_id' => $user->id,
+      'code' => $code,
+      'is_verified' => false,
+      'expires_at' => now()->addMinutes(10),
+    ]);
+
+    $mailService->sendEmailVerificationCode($user->email, $code);
 
      return response()->json([
         'success' => true,
-        'message' => 'Регистрация прошла успешно',
-        'user' => $user,
-        'user_id' => $userId,
-        'token' => $token
+        'message' => 'На ваш email отправлен код подтверждения',
+        'user_id' => $user->id,
+        'profile_id' => $userId,
     ], 201);
   }
 
