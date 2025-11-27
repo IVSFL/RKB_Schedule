@@ -4,80 +4,96 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Patient;
+use App\Models\TelegramLoginToken;
 use App\Services\TelegramService;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class TelegramController extends Controller
 {
-    protected $telegramService;
+  protected $telegramService;
 
-    public function __construct(TelegramService $telegramService)
-    {
-        $this->telegramService = $telegramService;
+  public function __construct(TelegramService $telegramService)
+  {
+    $this->telegramService = $telegramService;
+  }
+
+  public function handle(Request $request)
+  {
+    $data = $request->all();
+    Log::channel('telegram')->info('Telegram webhook: ', $data);
+
+    if (!isset($data['message']['text']) || !isset($data['message']['chat']['id'])) {
+      Log::channel('telegram')->warning('Invalid telegram data ', $data);
+      return response()->json(['message' => 'Invalid data'], 400);
     }
 
-    public function handle(Request $request)
-    {
-        $data = $request->all();
-        Log::channel('telegram')->info('Telegram webhook: ', $data);
+    $messageText = $data['message']['text'];
+    $telegramId = $data['message']['chat']['id'];
 
-        if (!isset($data['message']['text']) || !isset($data['message']['chat']['id'])) {
-            Log::channel('telegram')->warning('Invalid telegram data ', $data);
-            return response()->json(['message' => 'Invalid data'], 400);
-        }
+    try {
+      if (str_starts_with($messageText, '/start')) {
+        $this->handleStartCommand($messageText, $telegramId);
+      } elseif (str_starts_with($messageText, '/login')) {
+        $this->handleLoginCommand($telegramId);
+      } else {
+        $this->telegramService->sendMessage($telegramId, "Команда не распознана");
+      }
+    } catch (\Exception $e) {
+      Log::channel('telegram')->error('Telegram handle error: ' . $e->getMessage(), [
+        'exception' => $e,
+        'telegram_id' => $telegramId
+      ]);
 
-        $messageText = $data['message']['text'];
-        $telegramId = $data['message']['chat']['id'];
-
-        try {
-            if (str_starts_with($messageText, '/start')) {
-                $this->handleStartCommand($messageText, $telegramId);
-            } else {
-                // Используем сервис вместо приватного метода!
-                $this->telegramService->sendMessage($telegramId, "Команда не распознана");
-            }
-        } catch (\Exception $e) {
-            Log::channel('telegram')->error('Telegram handle error: ' . $e->getMessage(), [
-                'exception' => $e,
-                'telegram_id' => $telegramId
-            ]);
-
-            $this->telegramService->sendMessage($telegramId, "Произошла ошибка");
-        }
-        
-        return response()->json(['status' => 'ok']);
+      $this->telegramService->sendMessage($telegramId, "Произошла ошибка");
     }
 
-    private function handleStartCommand($messageText, $telegramId)
-    {
-        $parts = explode(' ', $messageText);
+    return response()->json(['status' => 'ok']);
+  }
 
-        if (count($parts) === 2) {
-            $patientId = $parts[1];
-            $patient = Patient::find($patientId);
+  private function handleStartCommand($messageText, $telegramId)
+  {
+    $parts = explode(' ', $messageText);
 
-            if ($patient && $patient->user()) {
-                $patient->user->telegram_id = $telegramId;
-                $patient->user->save();
+    if (count($parts) === 2) {
+      $patientId = $parts[1];
+      $patient = Patient::find($patientId);
 
-                $responseText = "Telegram привязан к учетной записи (ID: {$patientId})";
-                $this->telegramService->sendMessage($telegramId, $responseText);
+      if ($patient && $patient->user()) {
+        $patient->user->telegram_id = $telegramId;
+        $patient->user->save();
 
-                Log::channel('telegram')->info('Telegram success', [
-                    'patient_id' => $patientId,
-                    'telegram_id' => $telegramId
-                ]);
-            } else {
-                $errorText = "Пользователь не найден (ID: {$patientId})";
-                $this->telegramService->sendMessage($telegramId, $errorText);
+        $responseText = "Telegram привязан к учетной записи (ID: {$patientId})";
+        $this->telegramService->sendMessage($telegramId, $responseText);
 
-                Log::channel('telegram')->warning('Patient not founded', [
-                    'patient_id' => $patientId,
-                    'telegram_id' => $telegramId
-                ]);
-            }
-        } else {
-            $this->telegramService->sendMessage($telegramId, "Используйте команду /start {user_id}");
-        }
+        Log::channel('telegram')->info('Telegram success', [
+          'patient_id' => $patientId,
+          'telegram_id' => $telegramId
+        ]);
+      } else {
+        $errorText = "Пользователь не найден (ID: {$patientId})";
+        $this->telegramService->sendMessage($telegramId, $errorText);
+
+        Log::channel('telegram')->warning('Patient not founded', [
+          'patient_id' => $patientId,
+          'telegram_id' => $telegramId
+        ]);
+      }
+    } else {
+      $this->telegramService->sendMessage($telegramId, "Используйте команду /start {user_id}");
     }
+  }
+
+  private function handleLoginCommand($telegramId)
+  {
+    $token = Str::random(64);
+    TelegramLoginToken::create([
+      'telegram_id' => $telegramId,
+      'token' => $token,
+      'expires_at' => now()->addMinutes(3),
+    ]);
+    $url = 'http://localhost:8080/#/login/telegram/token/' . $token;
+    $message = "Для входа нажмите: $url";
+    $this->telegramService->sendMessage($telegramId, $message);
+  }
 }

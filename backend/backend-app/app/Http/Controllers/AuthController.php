@@ -7,6 +7,7 @@ use App\Models\Patient;
 use App\Models\Doctor;
 use App\Models\Admin;
 use App\Models\EmailVerification;
+use App\Models\TelegramLoginToken;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -80,18 +81,19 @@ class AuthController extends Controller
 
     $mailService->sendEmailVerificationCode($user->email, $code);
 
-     return response()->json([
-        'success' => true,
-        'message' => 'На ваш email отправлен код подтверждения',
-        'user_id' => $user->id,
-        'profile_id' => $userId,
+    return response()->json([
+      'success' => true,
+      'message' => 'На ваш email отправлен код подтверждения',
+      'user_id' => $user->id,
+      'profile_id' => $userId,
     ], 201);
   }
 
-  public function registerAdmin(Request $request) {
+  public function registerAdmin(Request $request)
+  {
     $data = $request->validate([
       'email' => 'required|email|unique:users',
-      'password' => 'required|min:12', 
+      'password' => 'required|min:12',
       'last_name' => 'required',
       'first_name' => 'required',
       'middle_name' => 'required',
@@ -130,21 +132,8 @@ class AuthController extends Controller
     }
 
     $token = $user->createToken('auth_token')->plainTextToken;
-    $relaredInfo = null;
 
-    if($user->role && $user->role->name == 'patient' && $user->patient) {
-      $relaredInfo = [
-        'id' => $user->patient->id,
-      ];
-    } elseif($user->role && $user->role->name == 'doctor' && $user->doctor) {
-      $relaredInfo = [
-        'id' => $user->doctor->id,
-      ];
-    } elseif($user->role && $user->role->name === 'admin' && $user->admin) {
-      $relaredInfo = [
-        'id' => $user->admin->id,
-      ];
-    }
+    $relatedInfo = $this->getRelatedInfo($user);
 
     return response()->json([
       'success' => true,
@@ -153,18 +142,80 @@ class AuthController extends Controller
         'email' => $user->email,
         'role' => $user->role ? $user->role->name : null,
       ],
-      'related' => $relaredInfo,
+      'related' => $relatedInfo,
       'token' => $token
     ]);
   }
 
-  public function checkToken(Request $request) {
+  public function telegramLogin(Request $request)
+  {
+    $data = $request->validate(['token' => 'required|string']);
+    $token = $data['token'];
+
+    $record = TelegramLoginToken::where('token', $token)->first();
+
+    if (!$record) {
+      return response()->json(['message' => 'Ссылка не найдена.'], 404);
+    }
+    if ($record->expires_at < now()) {
+      $record->delete();
+      return response()->json(['message' => 'Время действия ссылки истекло, получите новую.'], 401);
+    }
+
+    $telegramId = $record->telegram_id;
+    $user = User::where('telegram_id', $telegramId)->first();
+
+    if (!$user) {
+      return response()->json(['message' => 'Ваш аккаунт не привязан к приложению.'], 402);
+    }
+    $record->delete();
+
+    $token = $user->createToken('auth_token')->plainTextToken;
+
+    $relatedInfo = $this->getRelatedInfo($user);
+
+    return response()->json([
+      'success' => true,
+      'user' => [
+        'user_id' => $user->id,
+        'email' => $user->email,
+        'role' => $user->role ? $user->role->name : null,
+      ],
+      'related' => $relatedInfo,
+      'token' => $token
+    ]);
+  }
+
+  public function checkToken(Request $request)
+  {
     return response()->json($request->user());
   }
 
-  public function logout(Request $request) {
+  public function logout(Request $request)
+  {
     $request->user()->currentAccessToken()->delete();
 
-    return response()->json(['messege' => 'Logged out']);
+    return response()->json(['message' => 'Logged out']);
+  }
+
+  private function getRelatedInfo(User $user)
+  {
+    $relatedInfo = null;
+
+    if ($user->role && $user->role->name == 'patient' && $user->patient) {
+      $relatedInfo = [
+        'id' => $user->patient->id,
+      ];
+    } elseif ($user->role && $user->role->name == 'doctor' && $user->doctor) {
+      $relatedInfo = [
+        'id' => $user->doctor->id,
+      ];
+    } elseif ($user->role && $user->role->name === 'admin' && $user->admin) {
+      $relatedInfo = [
+        'id' => $user->admin->id,
+      ];
+    }
+
+    return $relatedInfo;
   }
 }

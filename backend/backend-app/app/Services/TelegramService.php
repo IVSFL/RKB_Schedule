@@ -29,6 +29,7 @@ class TelegramService
       $response = Http::withOptions(['verify' => false])->timeout(10)->post($url, [
         'chat_id' => $chatId,
         'text' => $text,
+        'parse_mode' => 'HTML',
       ]);
 
       Log::channel('telegram')->info('Telegram response API', [
