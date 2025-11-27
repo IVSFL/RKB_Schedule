@@ -1,9 +1,10 @@
-import { createRouter, createWebHistory } from "vue-router";
+import { createRouter, createWebHashHistory } from "vue-router";
 import HomeView from "@/views/HomeView.vue";
 import EntryView from "@/views/EntryView.vue";
 import AccountView from "@/views/AccountView.vue";
 import LoginView from "@/views/LoginView.vue";
 import VerifiedCode from "@/views/VerifiedCode.vue";
+import TelegramLoginView from "@/views/TelegramLoginView.vue";
 
 const routes = [
   { path: "/", name: "Home", component: HomeView },
@@ -11,10 +12,15 @@ const routes = [
   { path: "/entry", name: "entry", component: EntryView },
   { path: "/personalAccount", name: "account", component: AccountView },
   { path: "/verified-code", name: "verified", component: VerifiedCode },
+  {
+    path: "/login/telegram/token/:token",
+    name: "telegram-login",
+    component: TelegramLoginView,
+  },
 ];
 
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHashHistory(),
   routes,
 });
 

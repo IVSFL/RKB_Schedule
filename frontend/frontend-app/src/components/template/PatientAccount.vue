@@ -3,17 +3,33 @@
     <div class="container my-4">
       <div class="card shadow-sm p-4 rounded-3">
         <h5 class="mb-3 text-center">Настройки уведомлений</h5>
+
         <div class="mb-3">
           <label for="notification-type" class="form-label">Тип уведомления</label>
-          <select v-model="selectedNotificationType" class="form-select" id="notification-type">
-            <option :value="notificationType" disabled>{{ notificationLable(notificationType) }}</option>
-            <option v-for="(item, index) in filtredNotificationType" :key="index" :value="item">
-              {{ notificationLable(item) }}
+
+          <select
+            v-model="selectedNotificationType"
+            class="form-select"
+            id="notification-type"
+          >
+            <option :value="notificationType" disabled>
+              {{ notificationLabel(notificationType) }}
+            </option>
+
+            <option
+              v-for="(item, index) in filteredNotificationTypes"
+              :key="index"
+              :value="item"
+            >
+              {{ notificationLabel(item) }}
             </option>
           </select>
         </div>
+
         <div class="d-grid">
-          <button @click="sendNotificationType" type="button" class="btn btn-primary">Сохранить</button>
+          <button @click="sendNotificationType" type="button" class="btn btn-primary">
+            Сохранить
+          </button>
         </div>
       </div>
 
@@ -33,31 +49,32 @@
         </div>
 
         <div class="row g-3">
-
           <div v-for="a in appointments" :key="a.id" class="col-md-4 col-lg-3">
-
             <div class="card shadow-sm p-3 h-100">
               <h5 class="card-title mb-2">
                 {{ formatDate(a.appointment_date) }}
               </h5>
+
               <p class="card-text mb-1">
-                Врач: <strong>{{ a.doctor.first_name }} {{ a.doctor.last_name }}</strong>
+                Врач:
+                <strong>{{ a.doctor.first_name }} {{ a.doctor.last_name }}</strong>
               </p>
+
               <p class="mb-1">
-                Время: {{ a.appointment_start_time.slice(0, 5) }} - {{ a.appointment_end_time.slice(0, 5) }}
+                Время: {{ a.appointment_start_time.slice(0, 5) }} -
+                {{ a.appointment_end_time.slice(0, 5) }}
               </p>
+
               <span class="badge" :class="badgeClass(a.status)">
                 {{ statusLabel(a.status) }}
               </span>
             </div>
-
           </div>
-
         </div>
-
 
       </div>
     </div>
+
   </div>
 </template>
 
@@ -66,80 +83,122 @@ import axios from "axios";
 
 export default {
   name: "PatientAccount",
+
   data() {
     return {
       appointments: [],
-      notificationType: '',
-      notificationTypes: ['phone', 'telegram', 'sms', 'email'],
-      selectedNotificationType: '',
+      notificationType: "",
+      notificationTypes: ["phone", "telegram", "sms", "email"],
+      selectedNotificationType: "",
     };
   },
+
   computed: {
-    filtredNotificationType() {
-      return this.notificationTypes.filter(item => item !== this.notificationType);
-    }
+    filteredNotificationTypes() {
+      return this.notificationTypes.filter(
+        (item) => item !== this.notificationType
+      );
+    },
   },
-  async mounted() {
-    this.fetchAppointment(),
-      this.getNotificationType();
+
+  mounted() {
+    this.fetchAppointments();
+    this.getNotificationType();
   },
+
   methods: {
     connectTelegram() {
-      const patientId = localStorage.getItem("this_user_id")
-      const botUsername = "ivsfl_bot"
+      const patientId = localStorage.getItem("this_user_id");
+      const botUsername = "ivsfl_bot";
       const url = `https://t.me/${botUsername}?start=${patientId}`;
-      window.open(url, "_blank")
+      window.open(url, "_blank");
     },
+
     formatDate(date) {
-      const d = new Date(date);
-      return d.toLocaleDateString("ru-RU", {
+      return new Date(date).toLocaleDateString("ru-RU", {
         day: "numeric",
         month: "long",
         year: "numeric",
       });
     },
-    async fetchAppointment() {
+
+    // -------------------------
+    // Получение записей пациента
+    // -------------------------
+    async fetchAppointments() {
       try {
         const patientId = localStorage.getItem("this_user_id");
         const token = localStorage.getItem("token");
 
         const res = await axios.get(
-          `patient/appointments/patient/${patientId}`, {
-          'headers': {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
+          `/patient/appointments/patient/${patientId}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
           }
-        }
         );
+
         this.appointments = res.data;
       } catch (err) {
-        alert("ERR");
-        console.error("ERROR! ", err);
+        alert("Ошибка загрузки записей");
+        console.error(err);
       }
     },
+
+    // ------------------------------
+    // Получение типа уведомления
+    // ------------------------------
     async getNotificationType() {
       try {
-        const patientId = localStorage.getItem("this_user_id")
+        const patientId = localStorage.getItem("this_user_id");
+        const token = localStorage.getItem("token");
 
-        const res = await axios.get(`patients/notification-type/${patientId}`);
+        const res = await axios.get(
+          `/patient/patients/notification-type/${patientId}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
         this.notificationType = res.data;
         this.selectedNotificationType = res.data;
-        console.log(this.notificationType);
       } catch (err) {
-        alert('ERR');
-        console.error('Error! ', err);
+        alert("Ошибка загрузки типа уведомлений");
+        console.error(err);
       }
     },
+
+    // ----------------------------------------
+    // Сохранение выбранного типа уведомлений
+    // ----------------------------------------
     async sendNotificationType() {
-      const patientId = localStorage.getItem("this_user_id");
-      const system = this.selectedNotificationType
       try {
-        await axios.put(`patients/notification-type/${patientId}}/${system}`);
+        const patientId = localStorage.getItem("this_user_id");
+        const token = localStorage.getItem("token");
+        const system = this.selectedNotificationType;
+
+        await axios.put(
+          `/patient/patients/notification-type/${patientId}/${system}`,
+          {}, // пустое тело
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
+
+        alert("Тип уведомлений сохранён!");
       } catch (err) {
-        alert('Err!');
-        console.error('ERR! ', err);
+        alert("Ошибка сохранения уведомлений");
+        console.error(err);
       }
     },
+
+    // UI helpers
     badgeClass(status) {
       switch (status) {
         case "confirmed":
@@ -154,20 +213,22 @@ export default {
           return "bg-secondary";
       }
     },
-    notificationLable(type) {
+
+    notificationLabel(type) {
       switch (type) {
         case "phone":
-          return "Звонок по телефону"
+          return "Звонок по телефону";
         case "telegram":
-          return "Telegram"
+          return "Telegram";
         case "sms":
-          return "СМС сообщение"
+          return "СМС сообщение";
         case "email":
-          return "Письмо на почту"
+          return "Письмо на почту";
         default:
-          return "Неизвестно"
+          return "Неизвестно";
       }
     },
+
     statusLabel(status) {
       switch (status) {
         case "confirmed":
@@ -182,8 +243,6 @@ export default {
           return "Неизвестно";
       }
     },
-
-
   },
 };
 </script>

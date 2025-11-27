@@ -48,6 +48,12 @@
         <div class="d-grid">
           <button type="submit" class="btn btn-primary">Войти</button>
         </div>
+
+        <div class="d-grid">
+          <button @click="loginTelegram()" type="button" class="btn btn-outline-info">
+            Войти через Telegram
+          </button>
+        </div>
       </form>
     </div>
   </div>
@@ -88,6 +94,12 @@ export default {
       }
     },
 
+    loginTelegram() {
+      const botUsername = 'ivsfl_bot';
+      const url = `https://t.me/${botUsername}`;
+      window.open(url, '_blank');
+    },
+
     handleError(error) {
       if (error.response) {
         const status = error.response.status;
@@ -112,5 +124,9 @@ export default {
 <style>
 .container_log {
   margin-top: 5%;
+}
+
+.btn{
+  margin-bottom: 5px;
 }
 </style>
