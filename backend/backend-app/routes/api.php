@@ -23,9 +23,14 @@ use App\Http\Controllers\MailController;
 |
 */
 Route::get('test-mail', [MailController::class, 'testMail']);
+Route::get('/check-env', function() {
+  dd(env('TELEGRAM_BOT_TOKEN'));
+});
 
 Route::post('/check-code/{userId}', [MailController::class, 'checkCode']);
 Route::get('/email/resend/{userId}', [MailController::class, 'resendCode']);
+
+Route::post('auth/telegram-login', [AuthController::class, 'telegramLogin']);
 
 Route::get('/send-test-mail', [MailController::class, 'send']);
 
