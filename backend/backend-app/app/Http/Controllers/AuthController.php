@@ -186,6 +186,27 @@ class AuthController extends Controller
     ]);
   }
 
+  public function telegramWebAppLogin(Request $request) {
+    $data = $request->validate(['telegram_id', 'required']);
+    $telegramId = $data['telegram_id'];
+    $user = User::where("telegram_id", $telegramId)->first();
+    
+    $token = $user->createToken('auth_token')->plainTextToken;
+
+    $relatedInfo = $this->getRelatedInfo($user);
+
+    return response()->json([
+      'success' => true,
+      'user' => [
+        'user_id' => $user->id,
+        'email' => $user->email,
+        'role' => $user->role ? $user->role->name : null,
+      ],
+      'related' => $relatedInfo,
+      'token' => $token
+    ]);
+  }
+
   public function checkToken(Request $request)
   {
     return response()->json($request->user());

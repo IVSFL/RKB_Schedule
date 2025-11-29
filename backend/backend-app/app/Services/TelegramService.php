@@ -21,16 +21,23 @@ class TelegramService
   }
 
   // Отправка сообщения
-  public function sendMessage($chatId, $text)
+  public function sendMessage($chatId, $text, $keyboard = null)
   {
     $url = "https://api.telegram.org/bot{$this->token}/sendMessage";
 
     try {
-      $response = Http::withOptions(['verify' => false])->timeout(10)->post($url, [
+      $payload = [
         'chat_id' => $chatId,
         'text' => $text,
         'parse_mode' => 'HTML',
-      ]);
+      ];
+
+      if($keyboard) {
+        $payload['reply_markup'] = json_encode($keyboard);
+      }
+
+      $response = HTTP::withOptions(['verify' => false])->timeout(10)->post($url, $payload);
+
 
       Log::channel('telegram')->info('Telegram response API', [
         'chat_id' => $chatId,

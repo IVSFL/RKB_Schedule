@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Patient;
+use App\Models\User;
 use App\Models\TelegramLoginToken;
 use App\Services\TelegramService;
 use Illuminate\Support\Facades\Log;
@@ -86,14 +87,32 @@ class TelegramController extends Controller
 
   private function handleLoginCommand($telegramId)
   {
-    $token = Str::random(64);
-    TelegramLoginToken::create([
-      'telegram_id' => $telegramId,
-      'token' => $token,
-      'expires_at' => now()->addMinutes(3),
-    ]);
-    $url = 'http://localhost:8080/#/login/telegram/token/' . $token;
-    $message = "Для входа нажмите: $url";
-    $this->telegramService->sendMessage($telegramId, $message);
+    $user = User::where("telegram_id", $telegramId)->first();
+    if(!$user) {
+      $this->telegramService->sendMessage(
+        $telegramId,
+        'Аккаунт не привязан.',
+      );
+      return;
+    }
+
+    $keyboard = [
+      'inline_keyboard' => [
+        [
+          [
+            'text' => 'Войти в личный кабинет',
+            'web_app' => [
+              'url' => 'https://rkb.profchaos.ru/#//login/telegram'
+            ]
+          ]
+        ]
+      ]
+    ];
+
+    $this->telegramService->sendMessage(
+      $telegramId, 
+      'Для входа нажмите на кнопку',
+      $keyboard,
+    );
   }
 }

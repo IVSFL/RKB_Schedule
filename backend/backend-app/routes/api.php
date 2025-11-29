@@ -31,6 +31,7 @@ Route::post('/check-code/{userId}', [MailController::class, 'checkCode']);
 Route::get('/email/resend/{userId}', [MailController::class, 'resendCode']);
 
 Route::post('auth/telegram-login', [AuthController::class, 'telegramLogin']);
+Route::post('/auth/telegram-webapp-login', [AuthController::class, 'telegramWebAppLogin']);
 
 Route::get('/send-test-mail', [MailController::class, 'send']);
 

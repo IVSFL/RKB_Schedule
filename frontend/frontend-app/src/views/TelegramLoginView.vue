@@ -23,16 +23,15 @@ export default {
 
   async mounted() {
     try {
-      const hash = window.location.hash;
-      const token = hash.split("/").pop();
+      const tg = window.Telegram?.WebApp;
+      if(tg?.initDataUnsafe?.user) {
+        const telegramId = tg.initDataUnsafe.user.id;
 
-      if (!token) {
-        throw new Error("Токен не найден в ссылке");
-      }
+        const res = await axios.post('/auth/telegram-webapp-login', {
+          telegramId: telegramId,
+        });
 
-      const res = await axios.post("/auth/telegram-login", { token });
-
-      const { user, related, token: authToken } = res.data;
+        const { user, related, token: authToken } = res.data;
 
       localStorage.setItem("token", authToken);
       localStorage.setItem("role", user.role);
@@ -40,6 +39,7 @@ export default {
       localStorage.setItem("this_user_id", related ? related.id : "");
 
       this.$router.push({ name: "account" });
+      }
     } catch (err) {
       alert("ERR");
       console.error("ERROR ", err);

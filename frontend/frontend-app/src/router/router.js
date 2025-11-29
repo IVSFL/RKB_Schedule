@@ -13,7 +13,7 @@ const routes = [
   { path: "/personalAccount", name: "account", component: AccountView },
   { path: "/verified-code", name: "verified", component: VerifiedCode },
   {
-    path: "/login/telegram/token/:token",
+    path: "/login/telegram",
     name: "telegram-login",
     component: TelegramLoginView,
   },
