@@ -7,13 +7,13 @@
 
       <form @submit.prevent="handleLogin">
         <div class="mb-3">
-          <label for="email" class="form-label">Электронная почта</label>
+          <label for="phone" class="form-label">Электронная почта</label>
           <input
-            v-model="email"
-            type="email"
-            id="email"
+            v-model="phone"
+            type="tel"
+            id="phone"
             class="form-control"
-            placeholder="Введите email"
+            placeholder="Введите номер телефона"
             required
           />
         </div>
@@ -66,7 +66,7 @@ export default {
   name: "LoginForm",
   data() {
     return {
-      email: "",
+      phone: "",
       password: "",
       errorMessage: "",
       isLoading: false,
@@ -76,7 +76,7 @@ export default {
     async handleLogin() {
       try {
         const res = await axios.post("/login", {
-          email: this.email,
+          phone: this.phone,
           password: this.password,
         });
 

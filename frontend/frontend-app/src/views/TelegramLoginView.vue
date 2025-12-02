@@ -11,6 +11,8 @@
 
       <h3 class="mb-2 fw-bold text-primary">Выполняется вход…</h3>
       <p class="text-muted fs-5">Пожалуйста, подождите пару секунд</p>
+
+      <p>{{ user }}</p>
     </div>
   </div>
 </template>
@@ -20,29 +22,39 @@ import axios from "axios";
 
 export default {
   name: "TelegramLogin",
-
+  data() {
+    return {
+      user: "",
+    };
+  },
   async mounted() {
     try {
-      const tg = window.Telegram?.WebApp;
-      if(tg?.initDataUnsafe?.user) {
-        const telegramId = tg.initDataUnsafe.user.id;
+      const tg = window.Telegram.WebApp;
 
-        const res = await axios.post('/auth/telegram-webapp-login', {
-          telegramId: telegramId,
-        });
+      if (!tg.initDataUnsafe || !tg.initDataUnsafe.user) {
+        throw new Error("Нет данных Telegram WebApp");
+      }
 
-        const { user, related, token: authToken } = res.data;
+      const initData = tg.initData;
+      const user = tg.initDataUnsafe.user;
 
-      localStorage.setItem("token", authToken);
-      localStorage.setItem("role", user.role);
-      localStorage.setItem("user_id", user.user_id);
-      localStorage.setItem("this_user_id", related ? related.id : "");
+      this.user = user.first_name;
+
+      const res = await axios.post("/auth/telegram-webapp-login", {
+        initData: initData,
+      });
+
+      const { user: loggedUser, related, token } = res.data;
+
+      localStorage.setItem("token", token);
+      localStorage.setItem("role", loggedUser.role);
+      localStorage.setItem("user_id", loggedUser.user_id);
+      localStorage.setItem("profile_id", related ? related.id : "");
 
       this.$router.push({ name: "account" });
-      }
     } catch (err) {
-      alert("ERR");
-      console.error("ERROR ", err);
+      console.error(err);
+      alert("Ошибка авторизации");
     }
   },
 };

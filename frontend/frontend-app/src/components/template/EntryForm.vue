@@ -51,7 +51,7 @@
                 placeholder="Введите номер телефона"
               />
             </div>
-            <div class="mb-3">
+            <!-- <div class="mb-3">
               <label for="exampleInputEmail" class="form-label"
                 >Электронная почта</label
               >
@@ -62,7 +62,7 @@
                 id="exampleInputEmail"
                 placeholder="Введите электронную почту"
               />
-            </div>
+            </div> -->
 
             <div class="mb-3">
               <label for="exampleInputPassword" class="form-label"
@@ -161,7 +161,7 @@ export default {
       first_name: "",
       middle_name: "",
       phone: "",
-      email: "",
+      //email: "",
       password: "",
       birth_date: "",
       date: "",
@@ -220,8 +220,8 @@ export default {
         this.errorMessages.push("Введите корректный номер телефона");
       }
 
-      if (!this.email)
-        this.errorMessages.push("Почта обязательно для заполнения");
+      // if (!this.email)
+      //   this.errorMessages.push("Почта обязательно для заполнения");
 
       if (!this.password) {
         this.errorMessages.push("Пароль обязательно для заполнения");
@@ -243,33 +243,31 @@ export default {
       }
 
       try {
-        const registerRes = await axios.post("/register", {
-          role_id: 1,
-          email: this.email,
+        const res = await axios.post("/register-patient", {
           password: this.password,
           first_name: this.first_name,
           last_name: this.last_name,
           middle_name: this.middle_name,
           birth_date: this.birth_date,
           phone: this.phone,
-        });
-        const profileId = registerRes.data.profile_id;
-        const userId = registerRes.data.user_id;
-        //const userToken = registerRes.data.token;
-        //localStorage.setItem("token", registerRes.data.token);
-        localStorage.setItem("role", "patient");
-        localStorage.setItem("profile_id", profileId);
-        localStorage.setItem("this_user_id", userId);
 
-        await axios.post("/appointments", {
-          patient_id: profileId,
           doctor_id: 1,
           type_id: 1,
           appointment_date: this.date,
           appointment_start_time: this.selectedSlot.start_time,
           appointment_end_time: this.selectedSlot.end_time,
         });
-        this.$router.push({ name: "verified" });
+
+        const profileId = res.data.profile_id;
+        const userId = res.data.user.user_id;
+        const token = res.data.token;
+
+        localStorage.setItem('token', token)
+        localStorage.setItem("role", "patient");
+        localStorage.setItem("profile_id", profileId);
+        localStorage.setItem("this_user_id", userId);
+        
+        this.$router.push({ name: "account" });
       } catch (err) {
         console.error(err);
         this.errorMessages.push('Ошибка сервера попробуйте позже')

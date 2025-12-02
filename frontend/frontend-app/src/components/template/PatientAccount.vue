@@ -5,7 +5,9 @@
         <h5 class="mb-3 text-center">Настройки уведомлений</h5>
 
         <div class="mb-3">
-          <label for="notification-type" class="form-label">Тип уведомления</label>
+          <label for="notification-type" class="form-label"
+            >Тип уведомления</label
+          >
 
           <select
             v-model="selectedNotificationType"
@@ -27,7 +29,11 @@
         </div>
 
         <div class="d-grid">
-          <button @click="sendNotificationType" type="button" class="btn btn-primary">
+          <button
+            @click="sendNotificationType"
+            type="button"
+            class="btn btn-primary"
+          >
             Сохранить
           </button>
         </div>
@@ -36,6 +42,12 @@
       <div class="mb-3 text-center">
         <button @click="connectTelegram" class="btn btn-primary">
           Привязать Telegram
+        </button>
+      </div>
+
+      <div class="mb-3 text-center">
+        <button @click="openModalEmailVerification" class="btn btn-primary">
+          Привязать электронную почту
         </button>
       </div>
     </div>
@@ -57,7 +69,9 @@
 
               <p class="card-text mb-1">
                 Врач:
-                <strong>{{ a.doctor.first_name }} {{ a.doctor.last_name }}</strong>
+                <strong
+                  >{{ a.doctor.first_name }} {{ a.doctor.last_name }}</strong
+                >
               </p>
 
               <p class="mb-1">
@@ -71,25 +85,33 @@
             </div>
           </div>
         </div>
-
       </div>
     </div>
 
+    <ModalEmailVerificationVue
+      :isVisible="showModal"
+      @close="showModal = false"
+    ></ModalEmailVerificationVue>
   </div>
 </template>
 
 <script>
 import axios from "axios";
 
+import ModalEmailVerificationVue from './ModalEmailVerification.vue';
+
 export default {
   name: "PatientAccount",
-
+components: {
+    ModalEmailVerificationVue,
+  },
   data() {
     return {
       appointments: [],
       notificationType: "",
       notificationTypes: ["phone", "telegram", "sms", "email"],
       selectedNotificationType: "",
+      showModal: false,
     };
   },
 
@@ -114,6 +136,10 @@ export default {
       window.open(url, "_blank");
     },
 
+    openModalEmailVerification(){
+      this.showModal = true;
+    },
+
     formatDate(date) {
       return new Date(date).toLocaleDateString("ru-RU", {
         day: "numeric",
@@ -122,9 +148,6 @@ export default {
       });
     },
 
-    // -------------------------
-    // Получение записей пациента
-    // -------------------------
     async fetchAppointments() {
       try {
         const patientId = localStorage.getItem("this_user_id");
@@ -146,9 +169,6 @@ export default {
       }
     },
 
-    // ------------------------------
-    // Получение типа уведомления
-    // ------------------------------
     async getNotificationType() {
       try {
         const patientId = localStorage.getItem("this_user_id");
@@ -171,9 +191,6 @@ export default {
       }
     },
 
-    // ----------------------------------------
-    // Сохранение выбранного типа уведомлений
-    // ----------------------------------------
     async sendNotificationType() {
       try {
         const patientId = localStorage.getItem("this_user_id");
@@ -182,7 +199,7 @@ export default {
 
         await axios.put(
           `/patient/patients/notification-type/${patientId}/${system}`,
-          {}, // пустое тело
+          {},
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -198,7 +215,6 @@ export default {
       }
     },
 
-    // UI helpers
     badgeClass(status) {
       switch (status) {
         case "confirmed":
