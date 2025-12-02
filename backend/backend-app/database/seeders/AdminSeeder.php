@@ -10,7 +10,7 @@ class AdminSeeder extends Seeder
 {
   public function run()
   {
-    $user = User::where('email', 'admin@mail.ru')->first();
+    $user = User::where('phone', '79999999999')->first();
 
     Admin::create([
       'user_id' => $user->id,

@@ -16,10 +16,9 @@ class CreateUsersTable extends Migration
     Schema::create('users', function (Blueprint $table) {
       $table->id();
       $table->foreignId('role_id')->constrained('user_roles')->cascadeOnDelete();
-      $table->string('email')->nullable()->unique();
+      $table->string('phone')->nullable(false)->unique();
       $table->string('password')->nullable();
       $table->string('telegram_id')->nullable()->unique();
-      $table->timestamp('email_verified_at')->nullable();
       $table->timestamps();
     });
   }

@@ -12,48 +12,48 @@ class UserSeeder extends Seeder
     {
         $patientRoleId = UserRole::where('name', 'patient')->first()->id;
         $doctorRoleId  = UserRole::where('name', 'doctor')->first()->id;
-        $adminRoleId  = UserRole::where('name', 'admin')->first()->id;
+        $adminRoleId   = UserRole::where('name', 'admin')->first()->id;
 
         User::create([
             'role_id' => $doctorRoleId,
-            'email' => 'doctor@mail.ru',
+            'phone' => '71111111111',
             'password' => bcrypt('password'),
             'telegram_id' => 'doctor_tg_1',
         ]);
 
         User::create([
             'role_id' => $adminRoleId,
-            'email' => 'admin@mail.ru',
+            'phone' => '79999999999',
             'password' => bcrypt('password'),
         ]);
 
         User::create([
             'role_id' => $patientRoleId,
-            'email' => 'ivan@mail.ru',
+            'phone' => '70000000000',
             'password' => bcrypt('password'),
         ]);
 
         User::create([
             'role_id' => $patientRoleId,
-            'email' => 'anna@mail.ru',
+            'phone' => '79000000004',
             'password' => bcrypt('password'),
         ]);
 
         User::create([
             'role_id' => $patientRoleId,
-            'email' => 'oleg@mail.ru',
+            'phone' => '79000000005',
             'password' => bcrypt('password'),
         ]);
 
         User::create([
             'role_id' => $patientRoleId,
-            'email' => 'maria@mail.ru',
+            'phone' => '79000000006',
             'password' => bcrypt('password'),
         ]);
 
         User::create([
             'role_id' => $patientRoleId,
-            'email' => 'dmitriy@mail.ru',
+            'phone' => '79000000007',
             'password' => bcrypt('password'),
         ]);
     }
