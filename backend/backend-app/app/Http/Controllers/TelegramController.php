@@ -102,7 +102,7 @@ class TelegramController extends Controller
           [
             'text' => 'Войти в личный кабинет',
             'web_app' => [
-              'url' => 'https://rkb.profchaos.ru/#//login/telegram'
+              'url' => 'https://rkb.profchaos.ru/front/#/login/telegram'
             ]
           ]
         ]
