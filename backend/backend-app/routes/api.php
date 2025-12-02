@@ -36,6 +36,8 @@ Route::post('/auth/telegram-webapp-login', [AuthController::class, 'telegramWebA
 Route::get('/send-test-mail', [MailController::class, 'send']);
 
 // Эндпоинты для регистрация\логина
+Route::post('register-patient', [AuthController::class,'registerPatient']);
+
 Route::post('register', [AuthController::class, 'register']);
 Route::post('login', [AuthController::class, 'login']);
 Route::post('loginTG', [AuthController::class, 'loginTG']);

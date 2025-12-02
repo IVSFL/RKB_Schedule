@@ -20,6 +20,36 @@ class TelegramService
     }
   }
 
+  public function validateTelegramInitData(string $initData, string $botToken): array
+  {
+    parse_str($initData, $data);
+
+    if (!isset($data['hash'])) {
+      throw new \Exception("No hash in initData");
+    }
+
+    $hash = $data['hash'];
+    unset($data['hash']);
+
+    ksort($data);
+
+    $checkString = '';
+    foreach ($data as $key => $value) {
+      $checkString .= "$key=$value\n";
+    }
+    $checkString = rtrim($checkString, "\n");
+
+    $secretKey = hash('sha256', $botToken, true);
+    $calculatedHash = hash_hmac('sha256', $checkString, $secretKey);
+
+    if (!hash_equals($calculatedHash, $hash)) {
+      throw new \Exception("Invalid Telegram WebApp hash");
+    }
+
+    return $data;
+  }
+
+
   // Отправка сообщения
   public function sendMessage($chatId, $text, $keyboard = null)
   {
@@ -32,7 +62,7 @@ class TelegramService
         'parse_mode' => 'HTML',
       ];
 
-      if($keyboard) {
+      if ($keyboard) {
         $payload['reply_markup'] = json_encode($keyboard);
       }
 
@@ -74,7 +104,7 @@ class TelegramService
   // Формирование сообщения о визите
   private function formatNotificationMessage($appointment)
   {
-    $patientName = $appointment->patient->first_name. ' '. $appointment->patient->last_name;
+    $patientName = $appointment->patient->first_name . ' ' . $appointment->patient->last_name;
     $appointmentDate = Carbon::parse($appointment->appointment_date)->format('d.m.Y');
     $appointmentTime = Carbon::parse($appointment->appointment_start_time)->format('H:i');
 

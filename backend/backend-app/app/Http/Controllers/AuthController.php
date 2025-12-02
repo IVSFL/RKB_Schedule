@@ -11,17 +11,20 @@ use App\Models\TelegramLoginToken;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
-use App\Services\MailService;
+use Illuminate\Support\Facades\Log;
+use App\Services\AppointmentService;
+use App\Services\TelegramService;
 
 class AuthController extends Controller
 {
   // Регистрация
-  public function register(Request $request, MailService $mailService)
+  public function register(Request $request)
   {
     $data = $request->validate([
       //Поля для таблицы Users
       'role_id' => 'required|exists:user_roles,id',
-      'email' => 'required|email|unique:users',
+      // 'email' => 'required|email|unique:users',
+      'phone' => 'unique:users,phone|min:11|max:11',
       'telegram_id' => 'nullable|unique:users',
       'password' => 'required|string|min:6',
 
@@ -30,20 +33,18 @@ class AuthController extends Controller
       'last_name' => 'required_if:role,patient|max:255',
       'middle_name' => 'required_if:role,patient|max:255',
       'birth_date' => 'required_if:role,patient|date',
-      'phone' => 'required_if:role,patient|unique:patients,phone|min:11|max:11',
 
       //Поля для таблицы Doctor
       'first_name_doctor' => 'required_if:role,doctor|max:255',
       'last_name_doctor' => 'required_if:role,doctor|max:255',
       'middle_name_doctor' => 'required_if:role,doctor|max:255',
       'birth_date_doctor' => 'required_if:role,doctor|date',
-      'phone_doctor' => 'required_if:role,doctor|unique:doctors,phone|min:11|max:11',
 
     ]);
 
     $user = User::create([
       'role_id' => $data['role_id'],
-      'email' => $data['email'],
+      'phone' => $data['phone'],
       'telegram_id' => null,
       'password' => Hash::make($data['password']),
     ]);
@@ -56,7 +57,6 @@ class AuthController extends Controller
         'last_name' => $data['last_name'],
         'middle_name' => $data['middle_name'],
         'birth_date' => $data['birth_date'],
-        'phone' => $data['phone']
       ]);
       $userId = $patient->id;
     } elseif ($data['role_id'] == 2) {
@@ -66,27 +66,92 @@ class AuthController extends Controller
         'last_name' => $data['last_name_doctor'],
         'middle_name' => $data['middle_name_doctor'],
         'birth_date' => $data['birth_date_doctor'],
-        'phone' => $data['phone_doctor']
       ]);
       $userId = $doctor->id;
     }
 
-    $code = mt_rand(100000, 999999);
-    EmailVerification::create([
-      'user_id' => $user->id,
-      'code' => $code,
-      'is_verified' => false,
-      'expires_at' => now()->addMinutes(10),
-    ]);
+    // $code = mt_rand(100000, 999999);
+    // EmailVerification::create([
+    //   'user_id' => $user->id,
+    //   'code' => $code,
+    //   'is_verified' => false,
+    //   'expires_at' => now()->addMinutes(10),
+    // ]);
 
-    $mailService->sendEmailVerificationCode($user->email, $code);
+    // $mailService->sendEmailVerificationCode($user->email, $code);
+
+    $token = $user->createToken('auth_token')->plainTextToken;
+
+    $relatedInfo = $this->getRelatedInfo($user);
 
     return response()->json([
       'success' => true,
-      'message' => 'На ваш email отправлен код подтверждения',
-      'user_id' => $user->id,
+      'user' => [
+        'user_id' => $user->id,
+        'email' => $user->email,
+        'role' => $user->role ? $user->role->name : null,
+      ],
+      'related' => $relatedInfo,
       'profile_id' => $userId,
-    ], 201);
+      'token' => $token
+    ]);
+  }
+
+  public function registerPatient(Request $request, AppointmentService $appointmentService)
+  {
+    $userData = $request->validate([
+      'password' => 'required|min:6',
+      'first_name' => 'required|string',
+      'last_name' => 'required|string',
+      'middle_name' => 'required|string',
+      "phone" => 'required|unique:users,phone|string',
+      "birth_date" => 'required',
+    ]);
+
+    $appointmentData = $request->validate([
+      "doctor_id" => "required",
+      "type_id" => "required",
+      "appointment_date" => "required",
+      "appointment_start_time" => "required",
+      "appointment_end_time" => "required",
+    ]);
+
+    Log::info('Phone', ['phone' => $userData['phone']]);
+
+    $user = User::create([
+      'role_id' => 1,
+      'phone' => $userData['phone'],
+      'telegram_id' => null,
+      'password' => Hash::make($userData['password']),
+    ]);
+
+    $patient = Patient::create([
+      'user_id' => $user->id,
+      'first_name' => $userData['first_name'],
+      'last_name' => $userData['last_name'],
+      'middle_name' => $userData['middle_name'],
+      'birth_date' => $userData['birth_date'],
+    ]);
+
+    $appointmentData['patient_id'] = $patient->id;
+
+    $appointmentService->createDuringRegistered($appointmentData);
+
+    $token = $user->createToken('auth_token')->plainTextToken;
+
+    $relatedInfo = $this->getRelatedInfo($user);
+
+    return response()->json([
+      'success' => true,
+      'user' => [
+        'user_id' => $user->id,
+        'email' => $user->email,
+        'role' => 'patient',
+      ],
+      'related' => $relatedInfo,
+      'profile_id' => $patient->id,
+      'token' => $token
+    ]);
   }
 
   public function registerAdmin(Request $request)
@@ -119,15 +184,15 @@ class AuthController extends Controller
   public function login(Request $request)
   {
     $data = $request->validate([
-      'email' => 'required|email',
+      'phone' => 'required',
       'password' => 'required|string',
     ]);
 
-    $user = User::with(['role', 'patient', 'doctor'])->where('email', $data['email'])->first();
+    $user = User::with(['role', 'patient', 'doctor'])->where('phone', $data['phone'])->first();
 
     if (!$user || !Hash::check($data['password'], $user->password)) {
       throw ValidationException::withMessages([
-        'email' => ['Неверный email или пароль'],
+        'phone' => ['Неверный номер телефона или пароль'],
       ]);
     }
 
@@ -186,24 +251,54 @@ class AuthController extends Controller
     ]);
   }
 
-  public function telegramWebAppLogin(Request $request) {
-    $data = $request->validate(['telegram_id', 'required']);
-    $telegramId = $data['telegram_id'];
-    $user = User::where("telegram_id", $telegramId)->first();
-    
-    $token = $user->createToken('auth_token')->plainTextToken;
+  public function telegramWebAppLogin(Request $request, TelegramService $telegramService)
+  {
+    $data = $request->validate([
+      'initData' => 'required|string',
+    ]);
+    $initData = $data['initData'];
+    $botToken = env('TELEGRAM_BOT_TOKEN');
 
+    try {
+      $userData = $telegramService->validateTelegramInitData($initData, $botToken);
+    } catch (\Exception $e) {
+      return response()->json([
+        'success' => false,
+        'error' => 'Invalid telegram signature',
+        'message' => $e->getMessage(),
+      ], 401);
+    }
+
+    $tgUser = json_decode($userData['user'], true);
+
+    if (!$tgUser || !isset($tgUser['id'])) {
+      return response()->json([
+        'success' => false,
+        'error' => 'Telegram user data missing',
+      ], 400);
+    }
+
+    $telegramId = $tgUser['id'];
+
+    $user = User::where('telegram_id', $telegramId)->first();
+    if (!$user) {
+      return response()->json([
+        'success' => false,
+        'error' => 'No such user',
+      ], 404);
+    }
+
+    $token = $user->createToken('auth_token')->plainTextToken;
     $relatedInfo = $this->getRelatedInfo($user);
 
     return response()->json([
       'success' => true,
       'user' => [
         'user_id' => $user->id,
-        'email' => $user->email,
-        'role' => $user->role ? $user->role->name : null,
+        'role'    => $user->role ? $user->role->name : null,
       ],
       'related' => $relatedInfo,
-      'token' => $token
+      'token' => $token,
     ]);
   }
 
