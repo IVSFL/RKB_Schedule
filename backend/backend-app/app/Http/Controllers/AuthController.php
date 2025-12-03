@@ -250,9 +250,9 @@ class AuthController extends Controller
     ]);
   }
 
-  public function telegramWebAppLogin(Request $request, TelegramService $telegramService)
+  public function telegramWebAppLogin(Request $request)
   {
-    $data = $request->validate(['telegram_id', 'required']);
+    $data = $request->validate(['telegram_id' => 'required']);
     $telegramId = $data['telegram_id'];
     $user = User::where("telegram_id", $telegramId)->first();
     
