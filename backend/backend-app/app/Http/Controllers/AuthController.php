@@ -252,53 +252,25 @@ class AuthController extends Controller
 
   public function telegramWebAppLogin(Request $request, TelegramService $telegramService)
   {
-    $data = $request->validate([
-      'initData' => 'required|string',
-    ]);
-    $initData = $data['initData'];
-    $botToken = env('TELEGRAM_BOT_TOKEN');
-
-    try {
-      $userData = $telegramService->validateTelegramInitData($initData, $botToken);
-    } catch (\Exception $e) {
-      return response()->json([
-        'success' => false,
-        'error' => 'Invalid telegram signature',
-        'message' => $e->getMessage(),
-      ], 401);
-    }
-
-    $tgUser = json_decode($userData['user'], true);
-
-    if (!$tgUser || !isset($tgUser['id'])) {
-      return response()->json([
-        'success' => false,
-        'error' => 'Telegram user data missing',
-      ], 400);
-    }
-
-    $telegramId = $tgUser['id'];
-
-    $user = User::where('telegram_id', $telegramId)->first();
-    if (!$user) {
-      return response()->json([
-        'success' => false,
-        'error' => 'No such user',
-      ], 404);
-    }
-
+    $data = $request->validate(['telegram_id', 'required']);
+    $telegramId = $data['telegram_id'];
+    $user = User::where("telegram_id", $telegramId)->first();
+    
     $token = $user->createToken('auth_token')->plainTextToken;
+
     $relatedInfo = $this->getRelatedInfo($user);
 
     return response()->json([
       'success' => true,
       'user' => [
         'user_id' => $user->id,
-        'role'    => $user->role ? $user->role->name : null,
+        'email' => $user->email,
+        'role' => $user->role ? $user->role->name : null,
       ],
       'related' => $relatedInfo,
-      'token' => $token,
+      'token' => $token
     ]);
+
   }
 
   public function checkToken(Request $request)
