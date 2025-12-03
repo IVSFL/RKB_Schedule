@@ -258,14 +258,12 @@ export default {
           appointment_end_time: this.selectedSlot.end_time,
         });
 
-        const profileId = res.data.profile_id;
-        const userId = res.data.user.user_id;
-        const token = res.data.token;
+        const { token, user, related } = res.data;
 
-        localStorage.setItem('token', token)
-        localStorage.setItem("role", "patient");
-        localStorage.setItem("profile_id", profileId);
-        localStorage.setItem("this_user_id", userId);
+        localStorage.setItem("token", token);
+        localStorage.setItem("role", user.role);
+        localStorage.setItem("user_id", user.user_id);
+        localStorage.setItem("profile_id", related ? related.id : "");
         
         this.$router.push({ name: "account" });
       } catch (err) {

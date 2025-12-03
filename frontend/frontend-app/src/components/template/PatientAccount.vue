@@ -130,9 +130,9 @@ components: {
 
   methods: {
     connectTelegram() {
-      const patientId = localStorage.getItem("this_user_id");
+      const userId = localStorage.getItem("user_id");
       const botUsername = "ivsfl_bot";
-      const url = `https://t.me/${botUsername}?start=${patientId}`;
+      const url = `https://t.me/${botUsername}?start=${userId}`;
       window.open(url, "_blank");
     },
 
@@ -150,7 +150,7 @@ components: {
 
     async fetchAppointments() {
       try {
-        const patientId = localStorage.getItem("this_user_id");
+        const patientId = localStorage.getItem("profile_id");
         const token = localStorage.getItem("token");
 
         const res = await axios.get(
@@ -171,7 +171,7 @@ components: {
 
     async getNotificationType() {
       try {
-        const patientId = localStorage.getItem("this_user_id");
+        const patientId = localStorage.getItem("profile_id");
         const token = localStorage.getItem("token");
 
         const res = await axios.get(
@@ -193,7 +193,7 @@ components: {
 
     async sendNotificationType() {
       try {
-        const patientId = localStorage.getItem("this_user_id");
+        const patientId = localStorage.getItem("profile_id");
         const token = localStorage.getItem("token");
         const system = this.selectedNotificationType;
 

@@ -149,7 +149,6 @@ class AuthController extends Controller
         'role' => 'patient',
       ],
       'related' => $relatedInfo,
-      'profile_id' => $patient->id,
       'token' => $token
     ]);
   }

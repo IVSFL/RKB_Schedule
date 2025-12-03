@@ -57,26 +57,26 @@ class TelegramController extends Controller
     $parts = explode(' ', $messageText);
 
     if (count($parts) === 2) {
-      $patientId = $parts[1];
-      $patient = Patient::find($patientId);
+      $userId = $parts[1];
+      $user = User::find($userId);
 
-      if ($patient && $patient->user()) {
-        $patient->user->telegram_id = $telegramId;
-        $patient->user->save();
+      if ($user) {
+        $user->telegram_id = $telegramId;
+        $user->save();
 
-        $responseText = "Telegram привязан к учетной записи (ID: {$patientId})";
+        $responseText = "Telegram привязан к учетной записи (ID: {$userId})";
         $this->telegramService->sendMessage($telegramId, $responseText);
 
         Log::channel('telegram')->info('Telegram success', [
-          'patient_id' => $patientId,
+          'patient_id' => $userId,
           'telegram_id' => $telegramId
         ]);
       } else {
-        $errorText = "Пользователь не найден (ID: {$patientId})";
+        $errorText = "Пользователь не найден (ID: {$userId})";
         $this->telegramService->sendMessage($telegramId, $errorText);
 
         Log::channel('telegram')->warning('Patient not founded', [
-          'patient_id' => $patientId,
+          'patient_id' => $userId,
           'telegram_id' => $telegramId
         ]);
       }

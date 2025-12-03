@@ -85,7 +85,7 @@ export default {
         localStorage.setItem("token", token);
         localStorage.setItem("role", user.role);
         localStorage.setItem("user_id", user.user_id);
-        localStorage.setItem("this_user_id", related ? related.id : "");
+        localStorage.setItem("profile_id", related ? related.id : "");
 
         this.$router.push({ name: "account" });
       } catch (err) {
