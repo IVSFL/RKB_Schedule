@@ -252,7 +252,7 @@ export default {
     },
     async fetchAppointments() {
       try {
-        const doctorId = localStorage.getItem("this_user_id");
+        const doctorId = localStorage.getItem("profile_id");
         const token = localStorage.getItem("token");
 
         const res = await axios.get(`doctor/appointments/doctor/${doctorId}`, {
@@ -262,7 +262,6 @@ export default {
           }
         });
         this.appointments = res.data;
-        console.log(res.data);
       } catch (err) {
         alert("ERR");
         console.error("ERROR! ", err);
@@ -299,7 +298,7 @@ export default {
     },
     async makeAppointment() {
       try {
-        const doctorId = localStorage.getItem("this_user_id");
+        const doctorId = localStorage.getItem("profile_id");
         for (const item of this.selectedDateTime) {
           const res = await axios.post("/appointments", {
             patient_id: item.patientId,

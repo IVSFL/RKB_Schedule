@@ -48,7 +48,7 @@
               <li>
                 <strong>📅 Дата рождения:</strong> {{ patient.birth_date }}
               </li>
-              <li><strong>📞 Телефон:</strong> {{ patient.phone }}</li>
+              <li><strong>📞 Телефон:</strong> {{ patient.user.phone }}</li>
             </ul>
 
             <div class="mt3" v-if="localAppointment">
@@ -129,22 +129,21 @@ export default {
   methods: {
     async confirmPatient() {
       try {
-        const doctorId = localStorage.getItem("this_user_id");
+        const doctorId = localStorage.getItem("profile_id");
         const patientId = this.patient.id;
         const token = localStorage.getItem("token");
 
         const res = await axios.put(
           `doctor/patient/confirm/${patientId}/${doctorId}`,
-          {}, // тело пустое
+          {},
           {
-            // тут headers !!!
             headers: {
               Authorization: `Bearer ${token}`,
               "Content-Type": "application/json",
             },
           }
         );
-
+        console.log(res.data);
         this.localPatient = res.data;
       } catch (err) {
         alert("ERR");
@@ -179,7 +178,7 @@ export default {
 
         const res = await axios.put(
           `/doctor/appointments/${appointmentId}`,
-          { status: this.statusPatient }, // <-- ТЕЛО ЗАПРОСА
+          { status: this.statusPatient },
           {
             headers: {
               Authorization: `Bearer ${token}`,

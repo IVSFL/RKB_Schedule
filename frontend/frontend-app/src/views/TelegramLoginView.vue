@@ -20,6 +20,7 @@
 <script>
 import axios from "axios";
 
+
 export default {
   name: "TelegramLogin",
   data() {
@@ -35,13 +36,14 @@ export default {
         throw new Error("Нет данных Telegram WebApp");
       }
 
-      const initData = tg.initData;
+      //const initData = tg.initData;
+      const telegramId = tg.initDataUnsafe.user.id;
       const user = tg.initDataUnsafe.user;
 
       this.user = user.first_name;
 
       const res = await axios.post("/auth/telegram-webapp-login", {
-        initData: initData,
+        telegram_id: telegramId,
       });
 
       const { user: loggedUser, related, token } = res.data;
