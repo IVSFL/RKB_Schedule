@@ -30,7 +30,7 @@ class AppointmentSeeder extends Seeder
             'office_id' => 1,
             'type_id' => $type1,
             'status' => 'pending',
-            'appointment_date' => '2025-10-13',
+            'appointment_date' => '2025-12-01',
             'appointment_start_time' => '10:00:00',
             'appointment_end_time' => '10:30:00',
         ]);
@@ -42,7 +42,7 @@ class AppointmentSeeder extends Seeder
             'office_id' => 1,
             'type_id' => $type1,
             'status' => 'pending',
-            'appointment_date' => '2025-10-13',
+            'appointment_date' => '2025-12-01',
             'appointment_start_time' => '11:00:00',
             'appointment_end_time' => '11:30:00',
         ]);
@@ -54,7 +54,7 @@ class AppointmentSeeder extends Seeder
             'office_id' => 1,
             'type_id' => $type1,
             'status' => 'pending',
-            'appointment_date' => '2025-10-13',
+            'appointment_date' => '2025-12-02',
             'appointment_start_time' => '12:00:00',
             'appointment_end_time' => '12:30:00',
         ]);
@@ -66,7 +66,7 @@ class AppointmentSeeder extends Seeder
             'office_id' => 1,
             'type_id' => $type2,
             'status' => 'rejected',
-            'appointment_date' => '2025-10-14',
+            'appointment_date' => '2025-12-02',
             'appointment_start_time' => '11:00:00',
             'appointment_end_time' => '11:30:00',
         ]);
@@ -78,7 +78,7 @@ class AppointmentSeeder extends Seeder
             'office_id' => 1,
             'type_id' => $type1,
             'status' => 'complited',
-            'appointment_date' => '2025-10-15',
+            'appointment_date' => '2025-12-03',
             'appointment_start_time' => '12:00:00',
             'appointment_end_time' => '12:30:00',
         ]);
@@ -90,7 +90,7 @@ class AppointmentSeeder extends Seeder
             'office_id' => 1,
             'type_id' => $type2,
             'status' => 'missed',
-            'appointment_date' => '2025-10-16',
+            'appointment_date' => '2025-12-03',
             'appointment_start_time' => '09:30:00',
             'appointment_end_time' => '10:00:00',
         ]);
@@ -102,7 +102,7 @@ class AppointmentSeeder extends Seeder
             'office_id' => 1,
             'type_id' => $type1,
             'status' => 'pending',
-            'appointment_date' => '2025-10-17',
+            'appointment_date' => '2025-12-04',
             'appointment_start_time' => '14:00:00',
             'appointment_end_time' => '14:30:00',
         ]);
@@ -114,7 +114,7 @@ class AppointmentSeeder extends Seeder
             'office_id' => 1,
             'type_id' => $type2,
             'status' => 'confirmed',
-            'appointment_date' => '2025-10-18',
+            'appointment_date' => '2025-12-04',
             'appointment_start_time' => '15:00:00',
             'appointment_end_time' => '15:30:00',
         ]);
@@ -127,7 +127,7 @@ class AppointmentSeeder extends Seeder
             'office_id' => 1,
             'type_id' => $type1,
             'status' => 'rejected',
-            'appointment_date' => '2025-10-20',
+            'appointment_date' => '2025-12-05',
             'appointment_start_time' => '10:30:00',
             'appointment_end_time' => '11:00:00',
         ]);
@@ -139,7 +139,7 @@ class AppointmentSeeder extends Seeder
             'office_id' => 1,
             'type_id' => $type2,
             'status' => 'complited',
-            'appointment_date' => '2025-10-21',
+            'appointment_date' => '2025-12-05',
             'appointment_start_time' => '09:00:00',
             'appointment_end_time' => '09:30:00',
         ]);
@@ -151,7 +151,7 @@ class AppointmentSeeder extends Seeder
             'office_id' => 1,
             'type_id' => $type1,
             'status' => 'complited',
-            'appointment_date' => '2025-10-23',
+            'appointment_date' => '2025-12-05',
             'appointment_start_time' => '13:00:00',
             'appointment_end_time' => '13:30:00',
         ]);
@@ -163,7 +163,7 @@ class AppointmentSeeder extends Seeder
             'office_id' => 1,
             'type_id' => $type2,
             'status' => 'missed',
-            'appointment_date' => '2025-10-24',
+            'appointment_date' => '2025-12-08',
             'appointment_start_time' => '10:00:00',
             'appointment_end_time' => '10:30:00',
         ]);
@@ -175,7 +175,7 @@ class AppointmentSeeder extends Seeder
             'office_id' => 1,
             'type_id' => $type1,
             'status' => 'confirmed',
-            'appointment_date' => '2025-10-25',
+            'appointment_date' => '2025-12-08',
             'appointment_start_time' => '15:00:00',
             'appointment_end_time' => '15:30:00',
         ]);
@@ -188,7 +188,7 @@ class AppointmentSeeder extends Seeder
             'office_id' => 1,
             'type_id' => $type1,
             'status' => 'pending',
-            'appointment_date' => '2025-10-27',
+            'appointment_date' => '2025-12-09',
             'appointment_start_time' => '11:00:00',
             'appointment_end_time' => '11:30:00',
         ]);
@@ -200,7 +200,7 @@ class AppointmentSeeder extends Seeder
             'office_id' => 1,
             'type_id' => $type2,
             'status' => 'pending',
-            'appointment_date' => '2025-10-28',
+            'appointment_date' => '2025-12-09',
             'appointment_start_time' => '09:00:00',
             'appointment_end_time' => '09:30:00',
         ]);
@@ -212,7 +212,7 @@ class AppointmentSeeder extends Seeder
             'office_id' => 1,
             'type_id' => $type1,
             'status' => 'rejected',
-            'appointment_date' => '2025-10-30',
+            'appointment_date' => '2025-12-10',
             'appointment_start_time' => '12:30:00',
             'appointment_end_time' => '13:00:00',
         ]);
@@ -224,7 +224,7 @@ class AppointmentSeeder extends Seeder
             'office_id' => 1,
             'type_id' => $type2,
             'status' => 'rejected',
-            'appointment_date' => '2025-10-31',
+            'appointment_date' => '2025-12-10',
             'appointment_start_time' => '15:00:00',
             'appointment_end_time' => '15:30:00',
         ]);
