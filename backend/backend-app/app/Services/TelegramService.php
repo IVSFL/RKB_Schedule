@@ -5,12 +5,14 @@ namespace App\Services;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
+use App\Services\FormatMessageService;
 
 class TelegramService
 {
   private $token;
+  private $formatMessageService;
 
-  public function __construct()
+  public function __construct(FormatMessageService $formatMessageService)
   {
     $this->token = env("TELEGRAM_BOT_TOKEN");
 
@@ -18,6 +20,8 @@ class TelegramService
       Log::channel('telegram')->error('Telegram vot token not founded');
       throw new \Exception('Telegram bot token is empty');
     }
+
+    $this->formatMessageService = $formatMessageService;
   }
 
   public function validateTelegramInitData(string $initData, string $botToken): array
@@ -95,19 +99,11 @@ class TelegramService
   }
 
   // Отправка уведомления о визите
-  public function sendAppointmentNotification($chatId, $appointment)
-  {
-    $message = $this->formatNotificationMessage($appointment);
+  public function sendAppointmentNotification(
+    $chatId,
+    $appointment,
+  ) {
+    $message = $this->formatMessageService->formatNotificationMessage($appointment);
     return $this->sendMessage($chatId, $message);
-  }
-
-  // Формирование сообщения о визите
-  private function formatNotificationMessage($appointment)
-  {
-    $patientName = $appointment->patient->first_name . ' ' . $appointment->patient->last_name;
-    $appointmentDate = Carbon::parse($appointment->appointment_date)->format('d.m.Y');
-    $appointmentTime = Carbon::parse($appointment->appointment_start_time)->format('H:i');
-
-    return "Напоминание о визите. {$patientName}, напоминаем что {$appointmentDate} в {$appointmentTime} у вас прием у врача. Если придете ответьте на это сообщение или выберите команду!";
   }
 }
