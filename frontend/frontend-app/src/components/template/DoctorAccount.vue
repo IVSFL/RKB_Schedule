@@ -7,7 +7,7 @@
             ">
             Календарь
           </button>
-          <button @click="(showCalendar = false), fetchDate()" type="button" class="btn" :class="activeView === 'addPatient'
+          <button @click="(showCalendar = false), fetchDate(), fetchConfirmedPatient()" type="button" class="btn" :class="activeView === 'addPatient'
               ? 'btn-primary'
               : 'btn-outline-primary'
             ">
@@ -94,7 +94,7 @@
                     {{ selectedPatientFromSearch.first_name }}
                     {{ selectedPatientFromSearch.middle_name }}</strong>
                   <div class="text-muted small">
-                    {{ selectedPatientFromSearch.phone }}
+                    {{ selectedPatientFromSearch.user.phone }}
                   </div>
                 </div>
                 <button type="button" class="btn btn-sm btn-outline-danger">
@@ -277,9 +277,10 @@ export default {
           }
         });
         this.confirmedPatient = res.data;
-        console.log(res.data);
+        return this.confirmedPatient;
       } catch (err) {
         console.log("ERR ", err);
+        return [];
       }
     },
     addDate() {
