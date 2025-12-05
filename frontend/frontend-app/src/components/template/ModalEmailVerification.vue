@@ -11,32 +11,61 @@
           ></button>
         </div>
 
-        <div class="modal-body bg-light">
+        <div v-if="!isEmailSend" class="modal-body bg-light">
           <form>
             <div class="mb-3">
-              <label for="codeInput" class="form-label">Введите код</label>
+              <label for="codeInput" class="form-label"
+                >Введите адрес электронной почты</label
+              >
+              <input
+                v-model="email"
+                type="email"
+                class="form-control text-center fs-5"
+                id="emailInput"
+                placeholder="user@example.com"
+              />
+            </div>
+
+            <button
+              @click="linkEmail()"
+              type="button"
+              class="btn btn-primary w-100"
+            >
+              Отправить код подтверждения
+            </button>
+          </form>
+        </div>
+        <div v-if="isEmailSend" class="modal-body bg-light">
+          <form>
+            <p class="text-center text-muted">
+              Мы отправили код подтверждения на вашу почту
+              <strong>{{ email }}</strong>.
+            </p>
+            <div class="mb-3">
+              <label for="codeInput" class="form-label"
+                >Введите код подтверждения</label
+              >
               <input
                 v-model="code"
                 type="text"
                 class="form-control text-center fs-5"
                 id="codeInput"
-                maxlength="6"
                 placeholder="------"
               />
             </div>
 
             <button
-              @click="checkCode()"
+              @click="verifiedCode()"
               type="button"
               class="btn btn-primary w-100"
             >
-              Подтвердить
+              Подтвердить почту
             </button>
 
             <div class="text-center mt-3">
               <small class="text-muted">Не получили код?</small><br />
               <button
-                @click="resendCode()"
+                @click="linkEmail() "
                 type="button"
                 class="btn btn-link p-0"
               >
@@ -51,11 +80,15 @@
 </template>
 
 <script>
+import axios from "axios";
+
 export default {
   name: "ModalEmailVerification",
   data() {
     return {
       email: "",
+      code: "",
+      isEmailSend: false,
     };
   },
   props: {
@@ -63,6 +96,39 @@ export default {
       type: Boolean,
       default: false,
     },
+  },
+  methods: {
+    async linkEmail() {
+      try {
+        const userId = localStorage.getItem("user_id");
+
+        const res = await axios.post("/link-email", {
+          email: this.email,
+          user_id: userId,
+        });
+
+        console.log(res.data);
+        this.isEmailSend = true;
+      } catch (err) {
+        alert("ERR");
+        console.error("ERROR ", err);
+      }
+    },
+    async verifiedCode() {
+      try {
+        const userId = localStorage("user_id");
+
+        const res = await axios.post(`/check-code/${userId}`, {
+          code: this.code,
+          email: this.email,
+        });
+        console.log(res.data);
+      } catch (err) {
+        alert("ERR");
+        console.error("ERROR ", err);
+      }
+    },
+    async resendCode() {},
   },
 };
 </script>
