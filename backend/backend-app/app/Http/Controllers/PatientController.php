@@ -27,13 +27,19 @@ class PatientController extends Controller
     return response()->json($patient);
   }
 
-  public function showConfirmPatient() {
-    $patient = Patient::whereNotNull('confirmed_at')->select('id', 'last_name', 'first_name', 'middle_name', 'email')->get();
+  public function showConfirmPatient()
+  {
+    $patient = Patient::whereNotNull('confirmed_at')->with('user')->select('id', 'last_name', 'first_name', 'middle_name', 'user_id')->get();
 
-    return response()->json($patient);
+    $patients = $patient->map(function ($patient) {
+      $patient->phone = $patient->user ? $patient->user->phone : null;
+      return $patient;
+    });
+    return response()->json($patients);
   }
 
-  public function editNotificationType($id, $system){
+  public function editNotificationType($id, $system)
+  {
     $patient = Patient::findOrFail($id);
     $patient->update([
       'notification_type' => $system,
@@ -43,7 +49,8 @@ class PatientController extends Controller
     return response()->json(['message' => 'updated success']);
   }
 
-  public function getNotificationType($id){
+  public function getNotificationType($id)
+  {
     $system = Patient::findOrFail($id)->notification_type;
 
     return response()->json($system);
