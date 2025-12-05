@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\EmailVerification;
 use App\Models\User;
+use App\Models\Patient;
 use App\Services\MailService;
 use Illuminate\Http\Request;
 
@@ -15,7 +16,12 @@ class MailController extends Controller
   
   public function checkCode(Request $request, $userId)
   {
-    $UserCode = $request->input('code');
+    $data = $request->validate([
+      'code' => 'required',
+      'email' => 'required|email',
+    ]);
+    $userCode = $data['code'];
+    $email = $data['email'];
 
     $codeRecord = EmailVerification::where('user_id', $userId)->latest()->first();
 
@@ -27,53 +33,51 @@ class MailController extends Controller
       return response()->json(['message' => 'Код недействительный, запросите новый']);
     }
 
-    if ($UserCode != $codeRecord->code) {
+    if ($userCode != $codeRecord->code) {
       return response()->json(['message' => 'Код не верный'], 400);
     }
-
-
 
     $user = User::findOrFail($userId);
     $user->update([
       'email_verified_at' => now(),
     ]);
 
+    $patient = $user->patient;
+    $patient::update([
+      'email' => $email,
+    ]);
+
     $codeRecord->update([
       'is_verified' => true,
     ]);
 
-    $token = $user->createToken('auth_token')->plainTextToken;
 
     return response()->json([
       'success' => true,
-      'message' => 'Почта подтверждена, регистрация закончена',
-      'user' => $user,
-      'user_id' => $userId,
-      'token' => $token,
+      'message' => 'Почта подтверждена.',
     ], 200);
   }
 
-  public function resendCode($userId, MailService $mailService) {
-    $user = User::findOrFail($userId);
-
-    if($user->email_verified_at) {
-      return response()->json(['message' => 'Почта уже подтверждена']);
-    }
-
+  public function linkEmail(Request $request, MailService $mailService){
+    $data = $request->validate([
+      'email' => 'required|email|unique:patients,email',
+      'user_id' => 'required', 
+    ]);
+    
+    $email = $data['email'];
     $code = mt_rand(100000, 999999);
+    
     EmailVerification::create([
-      'user_id' => $userId,
+      'user_id' => $data['user_id'],
       'code' => $code,
       'is_verified' => false,
-      'expires_at' => now()->addMinutes(10),
+      'expires_at' => now()->addMinutes(5),
     ]);
 
-    $mailService->sendEmailVerificationCode($user->email, $code);
+    $mailService->sendEmailVerificationCode($email, $code);
 
     return response()->json([
-      'success' => true,
-      'message' => 'На ваш email отправлен код подтверждения',
-      'user_id' => $user->id,
-    ], 201);
+      'message' => 'Код подтверждения отправлен на вашу почту',
+    ], 200);
   }
 }
