@@ -4,17 +4,17 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use App\Services\TelegramService;
+use App\Services\MailService;
 use App\Models\Appointment;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Mail;
 
 class SendDailyAppointment extends Command
 {
     protected $signature = 'notification:send-daily-appointment';
     protected $description = 'Автоматическая отправка уведомлений на завтра';
 
-    public function handle(
-      TelegramService $telegramService
-    ) {
+    public function handle( TelegramService $telegramService, MailService $mailService) {
       $this->info('Отправка ежедневных уведомлений.');
 
       $tomorrow = Carbon::now()->addDay()->format('Y-m-d');
@@ -31,6 +31,12 @@ class SendDailyAppointment extends Command
           $success = $telegramService->sendAppointmentNotification(
             $user->telegram_id,
             $appointment
+          );
+        } else if($user->patient->email ?? null) {
+          $email = $user->patient->email;
+          $success = $mailService->sendAppointmentNotification(
+            $email,
+            $appointment,
           );
         }
       }
