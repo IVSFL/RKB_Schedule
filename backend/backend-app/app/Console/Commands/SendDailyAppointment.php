@@ -27,17 +27,20 @@ class SendDailyAppointment extends Command
 
         $this->line("Уведомление для {$appointment->patient->first_name} ({$notificationType})");
 
-        if($user->telegram_id ?? null) {
-          $success = $telegramService->sendAppointmentNotification(
-            $user->telegram_id,
-            $appointment
-          );
-        } else if($user->patient->email ?? null) {
-          $email = $user->patient->email;
-          $success = $mailService->sendAppointmentNotification(
-            $email,
-            $appointment,
-          );
+        switch($notificationType) {
+          case "telegram":
+            if(!$user->telegram_id) {
+              $this->error("У пациента не привязан telegram");
+              continue;
+            }
+            $telegramService->sendAppointmentNotification($user->telegram_id, $appointment, );
+            break;
+          case "email":
+            if(!$appointment->patient->email) {
+              $this->error("У пациента не привязана электронная почта");
+              continue;
+            }
+            $mailService->sendAppointmentNotification($appointment->patient->email, $appointment);
         }
       }
       return Command::SUCCESS;
