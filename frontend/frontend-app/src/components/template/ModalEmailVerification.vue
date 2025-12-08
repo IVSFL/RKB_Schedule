@@ -116,7 +116,7 @@ export default {
     },
     async verifiedCode() {
       try {
-        const userId = localStorage("user_id");
+        const userId = localStorage.getItem("user_id");
 
         const res = await axios.post(`/check-code/${userId}`, {
           code: this.code,

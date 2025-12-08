@@ -31,14 +31,14 @@ class SendDailyAppointment extends Command
           case "telegram":
             if(!$user->telegram_id) {
               $this->error("У пациента не привязан telegram");
-              continue;
+              break;
             }
             $telegramService->sendAppointmentNotification($user->telegram_id, $appointment, );
             break;
           case "email":
             if(!$appointment->patient->email) {
               $this->error("У пациента не привязана электронная почта");
-              continue;
+              break;
             }
             $mailService->sendAppointmentNotification($appointment->patient->email, $appointment);
         }

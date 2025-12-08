@@ -91,7 +91,7 @@ class TelegramController extends Controller
     if(!$user) {
       $this->telegramService->sendMessage(
         $telegramId,
-        'Аккаунт не привязан.',
+        'Аккаунт не привязан.'
       );
       return;
     }
