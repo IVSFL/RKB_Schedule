@@ -14,11 +14,9 @@ class DoctorSeeder extends Seeder
 
         Doctor::create([
             'user_id' => $user->id,
-            'email' => 'doctor@mail.ru',
             'first_name' => 'Алексей',
             'last_name' => 'Морозов',
             'middle_name' => 'Павлович',
-            'birth_date' => '2000-01-01',
         ]);
     }
 }
