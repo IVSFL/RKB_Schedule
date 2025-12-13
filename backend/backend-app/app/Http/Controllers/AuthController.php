@@ -17,86 +17,7 @@ use App\Services\TelegramService;
 
 class AuthController extends Controller
 {
-  // Регистрация
-  public function register(Request $request)
-  {
-    $data = $request->validate([
-      //Поля для таблицы Users
-      'role_id' => 'required|exists:user_roles,id',
-      // 'email' => 'required|email|unique:users',
-      'phone' => 'unique:users,phone|min:11|max:11',
-      'telegram_id' => 'nullable|unique:users',
-      'password' => 'required|string|min:6',
-
-      // Поля для таблицы Patients
-      'first_name' => 'required_if:role,patient|max:255',
-      'last_name' => 'required_if:role,patient|max:255',
-      'middle_name' => 'required_if:role,patient|max:255',
-      'birth_date' => 'required_if:role,patient|date',
-
-      //Поля для таблицы Doctor
-      'first_name_doctor' => 'required_if:role,doctor|max:255',
-      'last_name_doctor' => 'required_if:role,doctor|max:255',
-      'middle_name_doctor' => 'required_if:role,doctor|max:255',
-      'birth_date_doctor' => 'required_if:role,doctor|date',
-
-    ]);
-
-    $user = User::create([
-      'role_id' => $data['role_id'],
-      'phone' => $data['phone'],
-      'telegram_id' => null,
-      'password' => Hash::make($data['password']),
-    ]);
-
-    $userId = null;
-    if ($data['role_id'] == 1) {
-      $patient = Patient::create([
-        'user_id' => $user->id,
-        'first_name' => $data['first_name'],
-        'last_name' => $data['last_name'],
-        'middle_name' => $data['middle_name'],
-        'birth_date' => $data['birth_date'],
-      ]);
-      $userId = $patient->id;
-    } elseif ($data['role_id'] == 2) {
-      $doctor = Doctor::create([
-        'user_id' => $user->id,
-        'first_name' => $data['first_name_doctor'],
-        'last_name' => $data['last_name_doctor'],
-        'middle_name' => $data['middle_name_doctor'],
-        'birth_date' => $data['birth_date_doctor'],
-      ]);
-      $userId = $doctor->id;
-    }
-
-    // $code = mt_rand(100000, 999999);
-    // EmailVerification::create([
-    //   'user_id' => $user->id,
-    //   'code' => $code,
-    //   'is_verified' => false,
-    //   'expires_at' => now()->addMinutes(10),
-    // ]);
-
-    // $mailService->sendEmailVerificationCode($user->email, $code);
-
-    $token = $user->createToken('auth_token')->plainTextToken;
-
-    $relatedInfo = $this->getRelatedInfo($user);
-
-    return response()->json([
-      'success' => true,
-      'user' => [
-        'user_id' => $user->id,
-        'email' => $user->email,
-        'role' => $user->role ? $user->role->name : null,
-      ],
-      'related' => $relatedInfo,
-      'profile_id' => $userId,
-      'token' => $token
-    ]);
-  }
-
+  // Создание пациента
   public function registerPatient(Request $request, AppointmentService $appointmentService)
   {
     $userData = $request->validate([
@@ -153,10 +74,39 @@ class AuthController extends Controller
     ]);
   }
 
+  // Создание врача
+  public function registerDoctor(Request $request)
+  {
+    $data = $request->validate([
+      'last_name' => 'required',
+      'first_name' => 'required',
+      'middle_name' => 'required',
+      'phone' => 'required|min:11|max:11|unique:users',
+      'password' => 'required|min:12',
+    ]);
+
+    $user = User::create([
+      'role_id' => 2,
+      'phone' => $data['phone'],
+      'password' => Hash::make($data['password']),
+      'telegram_id' => null,
+    ]);
+
+    Doctor::create([
+      'user_id' => $user->id,
+      'first_name' => $data['first_name'],
+      'last_name' => $data['last_name'],
+      'middle_name' => $data['middle_name'],
+    ]);
+
+    return response()->json(['message' => 'doctor created'], 200);
+  }
+
+  // Создание администратора
   public function registerAdmin(Request $request)
   {
     $data = $request->validate([
-      'email' => 'required|email|unique:users',
+      'phone' => 'required|unique:users',
       'password' => 'required|min:12',
       'last_name' => 'required',
       'first_name' => 'required',
@@ -165,12 +115,12 @@ class AuthController extends Controller
 
     $user = User::create([
       'role_id' => 3,
-      'email' => $data['email'],
+      'phone' => $data['phone'],
       'telegram_id' => null,
       'password' => Hash::make($data['password']),
     ]);
 
-    $admin = Admin::create([
+    Admin::create([
       'user_id' => $user->id,
       'last_name' => $data['last_name'],
       'first_name' => $data['first_name'],
@@ -255,7 +205,7 @@ class AuthController extends Controller
     $data = $request->validate(['telegram_id' => 'required']);
     $telegramId = $data['telegram_id'];
     $user = User::where("telegram_id", $telegramId)->first();
-    
+
     $token = $user->createToken('auth_token')->plainTextToken;
 
     $relatedInfo = $this->getRelatedInfo($user);
@@ -270,7 +220,6 @@ class AuthController extends Controller
       'related' => $relatedInfo,
       'token' => $token
     ]);
-
   }
 
   public function checkToken(Request $request)
