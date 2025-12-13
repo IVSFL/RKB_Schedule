@@ -27,6 +27,17 @@ class PatientController extends Controller
     return response()->json($patient);
   }
 
+  public function showAllPatient() {
+    $patient = Patient::all();
+
+    $patients = $patient->map(function($patient) {
+      $patient->phone = $patient->user ? $patient->user->phone : null;
+      return $patient;
+    });
+
+    return response()->json($patients);
+  }
+
   public function showConfirmPatient()
   {
     $patient = Patient::whereNotNull('confirmed_at')->with('user')->select('id', 'last_name', 'first_name', 'middle_name', 'user_id')->get();
