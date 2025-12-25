@@ -52,7 +52,7 @@ class MailService
     ]);
 
     $appointmentDate = Carbon::parse($appointment->appointment_date);
-    $appointmentType = $appointment->type->name === 'initial_consultation' ? 'Первичная консультация' : 'Повторный прием';
+    $appointmentType = $appointment->appointmentType->name === 'initial_consultation' ? 'Первичная консультация' : 'Повторный прием';
 
     $data = [
       'patientName' => $appointment->patient->first_name . ' ' . $appointment->patient->last_name,

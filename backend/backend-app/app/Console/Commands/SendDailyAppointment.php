@@ -6,6 +6,7 @@ use Illuminate\Console\Command;
 use App\Services\TelegramService;
 use App\Services\MailService;
 use App\Models\Appointment;
+use App\Models\Notification;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Mail;
 
@@ -19,13 +20,24 @@ class SendDailyAppointment extends Command
 
       $tomorrow = Carbon::now()->addDay()->format('Y-m-d');
 
-      $appointments = Appointment::with(['patient.user', 'doctor'])->whereDate('appointment_date', $tomorrow)->where('status', 'confirmed')->get();
+      $appointments = Appointment::with(['patient.user', 'doctor', 'appointmentType'])->whereDate('appointment_date', $tomorrow)->where('status', 'pending')->get();
 
       foreach($appointments as $appointment) {
         $notificationType = $appointment->patient->notification_type;
         $user = $appointment->patient->user;
 
         $this->line("Уведомление для {$appointment->patient->first_name} ({$notificationType})");
+
+        Notification::create([
+          'patient_id' => $appointment->patient->id,
+          'appointment_id' => $appointment->id,
+          'type' => $notificationType,
+          'status' => 'sent',
+          'sent_at' => now(),
+          'content' => 'notification send'
+        ]);
+
+
 
         switch($notificationType) {
           case "telegram":

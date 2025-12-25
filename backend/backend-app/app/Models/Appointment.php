@@ -46,6 +46,6 @@ class Appointment extends Model
     }
 
     public function appointmentType(){
-      return $this->belongsTo(AppointmentType::class);
+      return $this->belongsTo(AppointmentType::class, 'type_id');
     }
 }
