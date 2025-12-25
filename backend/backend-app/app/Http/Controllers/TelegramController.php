@@ -5,10 +5,13 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Patient;
 use App\Models\User;
+use App\Models\Notification;
+use App\Models\Appointment;
 use App\Models\TelegramLoginToken;
 use App\Services\TelegramService;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Illuminate\Support\Carbon;
 
 class TelegramController extends Controller
 {
@@ -37,6 +40,8 @@ class TelegramController extends Controller
         $this->handleStartCommand($messageText, $telegramId);
       } elseif (str_starts_with($messageText, '/login')) {
         $this->handleLoginCommand($telegramId);
+      } elseif (str_starts_with($messageText, '/come')) {
+        $this->handleComeCommand($telegramId);
       } else {
         $this->telegramService->sendMessage($telegramId, "Команда не распознана");
       }
@@ -88,7 +93,7 @@ class TelegramController extends Controller
   private function handleLoginCommand($telegramId)
   {
     $user = User::where("telegram_id", $telegramId)->first();
-    if(!$user) {
+    if (!$user) {
       $this->telegramService->sendMessage(
         $telegramId,
         'Аккаунт не привязан.'
@@ -110,9 +115,48 @@ class TelegramController extends Controller
     ];
 
     $this->telegramService->sendMessage(
-      $telegramId, 
+      $telegramId,
       'Для входа нажмите на кнопку',
       $keyboard,
     );
+  }
+
+  private function handleComeCommand($telegramId)
+  {
+    $user = User::where('telegram_id', $telegramId)->first();
+
+    if (!$user || !$user->patient) {
+      $this->telegramService->sendMessage($telegramId, 'Аккаунт не привязан.');
+    }
+
+    $tomorrow = now()->addDay()->format('Y-m-d');
+
+    $appointment = Appointment::where('patient_id', $user->patient->id)
+      ->where('status', 'pending')
+      ->whereDate('appointment_date', $tomorrow)
+      ->orderBy('appointment_start_time', 'asc')
+      ->first();
+
+    if (!$appointment) {
+      $this->telegramService->sendMessage($telegramId, 'У вас нет записей, ожидающих подтверждения');
+      return;
+    }
+
+    $telegramNotification = Notification::where('appointment_id', $appointment->id)
+      ->where('type', 'telegram')
+      ->where('status', 'sent')
+      ->latest()
+      ->first();
+
+    if (!$telegramNotification) {
+      $this->telegramService->sendMessage($telegramId,'Вам не приходило уведомление.');
+      return;
+    }
+
+    $appointment->status = 'confirmed';
+    $appointment->confirmed_at = now();
+    $appointment->save();
+
+    $this->telegramService->sendMessage($telegramId,'Запись подтверждена');
   }
 }
