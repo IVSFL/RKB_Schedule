@@ -101,7 +101,7 @@ class TelegramService
   // Отправка уведомления о визите
   public function sendAppointmentNotification(
     $chatId,
-    $appointment,
+    $appointment
   ) {
     $message = $this->formatMessageService->formatNotificationMessage($appointment);
     return $this->sendMessage($chatId, $message);
