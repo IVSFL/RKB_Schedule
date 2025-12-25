@@ -43,7 +43,7 @@ class MailController extends Controller
     ]);
 
     $patient = $user->patient;
-    $patient::update([
+    $patient->update([
       'email' => $email,
     ]);
 
