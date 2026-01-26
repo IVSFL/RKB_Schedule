@@ -23,6 +23,10 @@ use App\Http\Controllers\DoctorController;
 | is assigned the "api" middleware group. Enjoy building your API!
 |
 */
+// Эндпоинты для подтверждения приема email
+Route::get('/confirm-appointment/{token}', [MailController::class, 'confirmAppointment']);
+Route::get('/cancel-appointment/{token}', [MailController::class,'cancelAppointment']);
+
 Route::get('test-mail', [MailController::class, 'testMail']);
 Route::get('/check-env', function() {
   dd(env('TELEGRAM_BOT_TOKEN'));
