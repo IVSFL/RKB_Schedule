@@ -5,6 +5,7 @@ import AccountView from "@/views/AccountView.vue";
 import LoginView from "@/views/LoginView.vue";
 import VerifiedCode from "@/views/VerifiedCode.vue";
 import TelegramLoginView from "@/views/TelegramLoginView.vue";
+import EmailNotification from "@/views/EmailNotification.vue";
 
 const routes = [
   { path: "/", name: "Home", component: HomeView },
@@ -16,6 +17,11 @@ const routes = [
     path: "/login/telegram",
     name: "telegram-login",
     component: TelegramLoginView,
+  },
+  {
+    path: "/notification",
+    name: "email-notification",
+    component: EmailNotification,
   },
 ];
 
