@@ -28,17 +28,6 @@ class SendDailyAppointment extends Command
 
         $this->line("Уведомление для {$appointment->patient->first_name} ({$notificationType})");
 
-        Notification::create([
-          'patient_id' => $appointment->patient->id,
-          'appointment_id' => $appointment->id,
-          'type' => $notificationType,
-          'status' => 'sent',
-          'sent_at' => now(),
-          'content' => 'notification send'
-        ]);
-
-
-
         switch($notificationType) {
           case "telegram":
             if(!$user->telegram_id) {
