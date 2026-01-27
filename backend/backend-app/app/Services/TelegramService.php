@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Notification;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
@@ -103,6 +104,15 @@ class TelegramService
     $chatId,
     $appointment
   ) {
+    Notification::create([
+      'patient_id' => $appointment->patient->id,
+      'appointment_id' => $appointment->id,
+      'type' => 'telegram',
+      'status' => 'sent',
+      'sent_at' => now(),
+      'content' => 'notification sent to Telegram',
+    ]);
+
     $message = $this->formatMessageService->formatNotificationMessage($appointment);
     return $this->sendMessage($chatId, $message);
   }
