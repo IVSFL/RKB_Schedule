@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\EmailVerification;
 use App\Models\User;
-use App\Models\Patient;
+use App\Models\Notification;
 use App\Services\MailService;
 use Illuminate\Http\Request;
 
@@ -79,5 +79,41 @@ class MailController extends Controller
     return response()->json([
       'message' => 'Код подтверждения отправлен на вашу почту',
     ], 200);
+  }
+
+  public function confirmAppointment(string $token) {
+    $this->handleToken($token, 'confirm');
+  }
+
+  public function cancelAppointment(string $token) {
+    $this->handleToken($token, 'cancel');
+  }
+
+  private function handleToken(string $token, string $action) {
+    if ($action === 'confirm') {
+
+      $notification = Notification::where('content->confirm_token', $token)->first();
+
+      if(!$notification) {
+        abort(404, 'Invalid or expired token');
+      }
+
+      $appointment = $notification->appointment;
+      $appointment->status = 'confirmed';
+      $appointment->save();
+
+    } else {
+
+      $notification = Notification::where('content->cancel_token', $token)->first();
+
+      if(!$notification) {
+        abort(404, 'Invalid or expired token');
+      }
+
+      $appointment = $notification->appointment;
+      $appointment->status = 'rejected';
+      $appointment->save();
+
+    }
   }
 }
