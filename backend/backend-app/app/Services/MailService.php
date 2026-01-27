@@ -45,7 +45,7 @@ class MailService
       'status' => 'sent',
       'content' => json_encode([
         'confirm_token' => $confirmToken,
-        'cancel_toke' => $cancelToken,
+        'cancel_token' => $cancelToken,
         'expires_at' => $expiresAt,
       ]),
       'sent_at' => now(),
