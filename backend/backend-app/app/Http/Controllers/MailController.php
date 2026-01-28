@@ -83,10 +83,12 @@ class MailController extends Controller
 
   public function confirmAppointment(string $token) {
     $this->handleToken($token, 'confirm');
+    return redirect('http://localhost:8080/#/notification');
   }
 
   public function cancelAppointment(string $token) {
     $this->handleToken($token, 'cancel');
+    return redirect('http://localhost:8080/#/notification');
   }
 
   private function handleToken(string $token, string $action) {
